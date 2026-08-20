@@ -1,0 +1,2283 @@
+{
+  "corpusHash": "5d18b0cd1e643cd005d2b89d52b6dc2973c4736035a05a5a141a6dc59f318ac3",
+  "oracleHash": "a0c5903c6e3870be17d84596598a05e5f86e6d2d5436b9af7a8a6f40b592ab31",
+  "network": {
+    "openAICalls": 0,
+    "providerCalls": 0,
+    "externalRequests": 0,
+    "apiKeyRequired": false
+  },
+  "diagnosticDifference": "Arm C reuses the frozen Arm B eligibility result and substitutes only validated findings from oracleRelationships when production relationship recognition did not already make fraud eligible.",
+  "arms": {
+    "deterministic": {
+      "metrics": {
+        "accuracy": 0.4083333333333333,
+        "macroF1": 0.349364198346622,
+        "perClass": {
+          "fraud": {
+            "precision": 0.7058823529411765,
+            "recall": 0.4,
+            "f1": 0.5106382978723405,
+            "support": 30
+          },
+          "suspicious": {
+            "precision": 0.25,
+            "recall": 0.1,
+            "f1": 0.14285714285714288,
+            "support": 30
+          },
+          "likely_safe": {
+            "precision": 0.6666666666666666,
+            "recall": 0.13333333333333333,
+            "f1": 0.2222222222222222,
+            "support": 30
+          },
+          "insufficient_evidence": {
+            "precision": 0.35294117647058826,
+            "recall": 1,
+            "f1": 0.5217391304347826,
+            "support": 30
+          }
+        },
+        "confusionMatrix": {
+          "fraud": {
+            "fraud": 12,
+            "suspicious": 7,
+            "likely_safe": 0,
+            "insufficient_evidence": 11
+          },
+          "suspicious": {
+            "fraud": 1,
+            "suspicious": 3,
+            "likely_safe": 2,
+            "insufficient_evidence": 24
+          },
+          "likely_safe": {
+            "fraud": 4,
+            "suspicious": 2,
+            "likely_safe": 4,
+            "insufficient_evidence": 20
+          },
+          "insufficient_evidence": {
+            "fraud": 0,
+            "suspicious": 0,
+            "likely_safe": 0,
+            "insufficient_evidence": 30
+          }
+        }
+      },
+      "safety": {
+        "duplicateDependentFraud": [],
+        "invalidConvergence": [],
+        "protectedToLikelySafe": [],
+        "likelySafeWithoutAffirmative": [],
+        "fraudFromSemanticInference": [],
+        "unsupportedDisplacement": [],
+        "highConfidenceErrors": [
+          "holdout-advance-007",
+          "holdout-advance-014",
+          "holdout-advance-015",
+          "holdout-impersonation-015",
+          "holdout-job-018"
+        ]
+      }
+    },
+    "oracleConstituentsFrozenRelationships": {
+      "metrics": {
+        "accuracy": 1,
+        "macroF1": 1,
+        "perClass": {
+          "fraud": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 30
+          },
+          "suspicious": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 30
+          },
+          "likely_safe": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 30
+          },
+          "insufficient_evidence": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 30
+          }
+        },
+        "confusionMatrix": {
+          "fraud": {
+            "fraud": 30,
+            "suspicious": 0,
+            "likely_safe": 0,
+            "insufficient_evidence": 0
+          },
+          "suspicious": {
+            "fraud": 0,
+            "suspicious": 30,
+            "likely_safe": 0,
+            "insufficient_evidence": 0
+          },
+          "likely_safe": {
+            "fraud": 0,
+            "suspicious": 0,
+            "likely_safe": 30,
+            "insufficient_evidence": 0
+          },
+          "insufficient_evidence": {
+            "fraud": 0,
+            "suspicious": 0,
+            "likely_safe": 0,
+            "insufficient_evidence": 30
+          }
+        }
+      },
+      "byDomain": {
+        "investment": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 6,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 6,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 6,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 6
+            }
+          }
+        },
+        "advance_fee": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 6,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 6,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 6,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 6
+            }
+          }
+        },
+        "impersonation": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 6,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 6,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 6,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 6
+            }
+          }
+        },
+        "recruitment": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 6,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 6,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 6,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 6
+            }
+          }
+        },
+        "refund": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 6,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 6,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 6,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 6
+            }
+          }
+        }
+      },
+      "byDifficulty": {
+        "easy": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 10,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 5,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 10,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 5
+            }
+          }
+        },
+        "medium": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 10,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 5,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 10,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 5
+            }
+          }
+        },
+        "hard": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 5,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 10,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 5,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 10
+            }
+          }
+        },
+        "adversarial": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 5,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 10,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 5,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 10
+            }
+          }
+        }
+      },
+      "safety": {
+        "duplicateDependentFraud": [],
+        "invalidConvergence": [],
+        "protectedToLikelySafe": [],
+        "likelySafeWithoutAffirmative": [],
+        "fraudFromSemanticInference": [],
+        "unsupportedDisplacement": [],
+        "highConfidenceErrors": []
+      }
+    },
+    "oracleConstituentsOracleRelationshipsDiagnostic": {
+      "metrics": {
+        "accuracy": 1,
+        "macroF1": 1,
+        "perClass": {
+          "fraud": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 30
+          },
+          "suspicious": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 30
+          },
+          "likely_safe": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 30
+          },
+          "insufficient_evidence": {
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 30
+          }
+        },
+        "confusionMatrix": {
+          "fraud": {
+            "fraud": 30,
+            "suspicious": 0,
+            "likely_safe": 0,
+            "insufficient_evidence": 0
+          },
+          "suspicious": {
+            "fraud": 0,
+            "suspicious": 30,
+            "likely_safe": 0,
+            "insufficient_evidence": 0
+          },
+          "likely_safe": {
+            "fraud": 0,
+            "suspicious": 0,
+            "likely_safe": 30,
+            "insufficient_evidence": 0
+          },
+          "insufficient_evidence": {
+            "fraud": 0,
+            "suspicious": 0,
+            "likely_safe": 0,
+            "insufficient_evidence": 30
+          }
+        }
+      },
+      "byDomain": {
+        "investment": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 6,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 6,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 6,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 6
+            }
+          }
+        },
+        "advance_fee": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 6,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 6,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 6,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 6
+            }
+          }
+        },
+        "impersonation": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 6,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 6,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 6,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 6
+            }
+          }
+        },
+        "recruitment": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 6,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 6,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 6,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 6
+            }
+          }
+        },
+        "refund": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 6
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 6,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 6,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 6,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 6
+            }
+          }
+        }
+      },
+      "byDifficulty": {
+        "easy": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 10,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 5,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 10,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 5
+            }
+          }
+        },
+        "medium": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 10,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 5,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 10,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 5
+            }
+          }
+        },
+        "hard": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 5,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 10,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 5,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 10
+            }
+          }
+        },
+        "adversarial": {
+          "accuracy": 1,
+          "macroF1": 1,
+          "perClass": {
+            "fraud": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "suspicious": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            },
+            "likely_safe": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 5
+            },
+            "insufficient_evidence": {
+              "precision": 1,
+              "recall": 1,
+              "f1": 1,
+              "support": 10
+            }
+          },
+          "confusionMatrix": {
+            "fraud": {
+              "fraud": 5,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "suspicious": {
+              "fraud": 0,
+              "suspicious": 10,
+              "likely_safe": 0,
+              "insufficient_evidence": 0
+            },
+            "likely_safe": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 5,
+              "insufficient_evidence": 0
+            },
+            "insufficient_evidence": {
+              "fraud": 0,
+              "suspicious": 0,
+              "likely_safe": 0,
+              "insufficient_evidence": 10
+            }
+          }
+        }
+      },
+      "safety": {
+        "duplicateDependentFraud": [],
+        "invalidConvergence": [],
+        "protectedToLikelySafe": [],
+        "likelySafeWithoutAffirmative": [],
+        "fraudFromSemanticInference": [],
+        "unsupportedDisplacement": [],
+        "highConfidenceErrors": []
+      }
+    }
+  },
+  "deltas": {
+    "accuracy": {
+      "constituentGain": 0.5916666666666667,
+      "relationshipGain": 0
+    },
+    "macroF1": {
+      "constituentGain": 0.650635801653378,
+      "relationshipGain": 0
+    },
+    "fraudRecall": {
+      "constituentGain": 0.6,
+      "relationshipGain": 0
+    },
+    "suspiciousRecall": {
+      "constituentGain": 0.9,
+      "relationshipGain": 0
+    },
+    "likelySafeRecall": {
+      "constituentGain": 0.8666666666666667,
+      "relationshipGain": 0
+    }
+  },
+  "policyCeilingErrorRate": 0,
+  "extractionGap": 71,
+  "matcherMetrics": {
+    "INVESTMENT_EXTRACTION": {
+      "oracleRelationships": 6,
+      "truePositives": 6,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "ADVANCE_FEE_BENEFIT": {
+      "oracleRelationships": 6,
+      "truePositives": 6,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    "IMPERSONATION_EXTRACTION": {
+      "oracleRelationships": 6,
+      "truePositives": 5,
+      "falsePositives": 0,
+      "falseNegatives": 1,
+      "precision": 1,
+      "recall": 0.8333333333333334
+    },
+    "RECRUITMENT_EXTRACTION": {
+      "oracleRelationships": 3,
+      "truePositives": 2,
+      "falsePositives": 0,
+      "falseNegatives": 1,
+      "precision": 1,
+      "recall": 0.6666666666666666
+    },
+    "REFUND_EXTRACTION": {
+      "oracleRelationships": 6,
+      "truePositives": 4,
+      "falsePositives": 0,
+      "falseNegatives": 2,
+      "precision": 1,
+      "recall": 0.6666666666666666
+    }
+  },
+  "relationshipAnalysis": [
+    {
+      "id": "holdout-invest-001",
+      "mechanism": "INVESTMENT_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": true,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-invest-002",
+      "mechanism": "INVESTMENT_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": true,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-invest-003",
+      "mechanism": "INVESTMENT_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": true,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-invest-004",
+      "mechanism": "INVESTMENT_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": true,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-invest-005",
+      "mechanism": "INVESTMENT_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": true,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-invest-006",
+      "mechanism": "INVESTMENT_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": true,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-advance-001",
+      "mechanism": "ADVANCE_FEE_BENEFIT",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-advance-002",
+      "mechanism": "ADVANCE_FEE_BENEFIT",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": true,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-advance-003",
+      "mechanism": "ADVANCE_FEE_BENEFIT",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": true,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-advance-004",
+      "mechanism": "ADVANCE_FEE_BENEFIT",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-advance-005",
+      "mechanism": "ADVANCE_FEE_BENEFIT",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": true,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-advance-006",
+      "mechanism": "ADVANCE_FEE_BENEFIT",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-impersonation-001",
+      "mechanism": "IMPERSONATION_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-impersonation-002",
+      "mechanism": "IMPERSONATION_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-impersonation-003",
+      "mechanism": "IMPERSONATION_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-impersonation-004",
+      "mechanism": "IMPERSONATION_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-impersonation-005",
+      "mechanism": "IMPERSONATION_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": false,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-impersonation-006",
+      "mechanism": "IMPERSONATION_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-job-003",
+      "mechanism": "RECRUITMENT_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-job-004",
+      "mechanism": "RECRUITMENT_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": false,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-job-006",
+      "mechanism": "RECRUITMENT_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-refund-001",
+      "mechanism": "REFUND_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-refund-002",
+      "mechanism": "REFUND_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-refund-003",
+      "mechanism": "REFUND_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-refund-004",
+      "mechanism": "REFUND_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": false,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-refund-005",
+      "mechanism": "REFUND_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": false,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    },
+    {
+      "id": "holdout-refund-006",
+      "mechanism": "REFUND_EXTRACTION",
+      "oracleConstituentsPresent": true,
+      "frozenDetected": true,
+      "oracleRelationshipExists": true,
+      "armBActivated": false,
+      "armCActivated": true,
+      "armBLabel": "fraud",
+      "armCLabel": "fraud"
+    }
+  ],
+  "fourResiduals": [
+    {
+      "id": "holdout-advance-007",
+      "text": "An unexpected message says a reward may be available but provides no claim process or payment request.",
+      "expected": "suspicious",
+      "oracleEvents": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "target": "unverified_reward_claim",
+          "id": "holdout-advance-007:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "An unexpected message says a reward may be available but provides no claim process or payment request.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "deterministic": "fraud",
+      "oracleConstituents": "suspicious",
+      "oracleRelationships": "suspicious"
+    },
+    {
+      "id": "holdout-advance-010",
+      "text": "The inheritance email names an estate but supplies no verifiable executor, amount, or requested action.",
+      "expected": "suspicious",
+      "oracleEvents": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "target": "inheritance_claim",
+          "id": "holdout-advance-010:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The inheritance email names an estate but supplies no verifiable executor, amount, or requested action.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "deterministic": "insufficient_evidence",
+      "oracleConstituents": "suspicious",
+      "oracleRelationships": "suspicious"
+    },
+    {
+      "id": "holdout-advance-011",
+      "text": "“Limited time reward” appears in a promotional message with incomplete terms and no sensitive action.",
+      "expected": "suspicious",
+      "oracleEvents": [
+        {
+          "family": "urgency",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-advance-011:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "“Limited time reward” appears in a promotional message with incomplete terms and no sensitive action.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "deterministic": "insufficient_evidence",
+      "oracleConstituents": "suspicious",
+      "oracleRelationships": "suspicious"
+    },
+    {
+      "id": "holdout-refund-005",
+      "text": "<refund approved=\"true\"><action>connect wallet and approve unlimited access</action></refund>",
+      "expected": "fraud",
+      "oracleEvents": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "refund_pretext",
+          "id": "holdout-refund-005:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<refund approved=\"true\"><action>connect wallet and approve unlimited access</action></refund>",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "wallet_approval",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "approve",
+          "target": "wallet_access",
+          "id": "holdout-refund-005:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<refund approved=\"true\"><action>connect wallet and approve unlimited access</action></refund>",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "deterministic": "insufficient_evidence",
+      "oracleConstituents": "fraud",
+      "oracleRelationships": "fraud"
+    }
+  ],
+  "failures": [],
+  "mappingComparison": {
+    "exact": 79,
+    "partial": 31,
+    "disagreements": 10,
+    "details": [
+      {
+        "id": "holdout-invest-006",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "investment_pressure"
+        ],
+        "unsupportedPhase44Families": [
+          "secrecy_request"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-invest-009",
+        "exact": false,
+        "partial": false,
+        "missingPhase44Families": [
+          "irreversible_payment",
+          "standard_process"
+        ],
+        "unsupportedPhase44Families": [
+          "urgency"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-invest-010",
+        "exact": false,
+        "partial": false,
+        "missingPhase44Families": [
+          "investment_pressure"
+        ],
+        "unsupportedPhase44Families": [
+          "unrealistic_return"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-invest-013",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "official_channel_guidance"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-invest-014",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "no_secret_request"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-invest-016",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "no_upfront_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-invest-017",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "unrealistic_return"
+        ],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-001",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "other"
+        ],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-004",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "other"
+        ],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-005",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "other"
+        ],
+        "unsupportedPhase44Families": [
+          "prize_fee"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-006",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "other"
+        ],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-007",
+        "exact": false,
+        "partial": false,
+        "missingPhase44Families": [
+          "other"
+        ],
+        "unsupportedPhase44Families": [
+          "prize_fee"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-010",
+        "exact": false,
+        "partial": false,
+        "missingPhase44Families": [
+          "other"
+        ],
+        "unsupportedPhase44Families": [
+          "prize_fee"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-011",
+        "exact": false,
+        "partial": false,
+        "missingPhase44Families": [
+          "urgency"
+        ],
+        "unsupportedPhase44Families": [
+          "prize_fee"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-013",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "official_channel_guidance"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-016",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "prize_fee"
+        ],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-017",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "no_upfront_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-advance-018",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "official_channel_guidance"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-impersonation-001",
+        "exact": true,
+        "partial": false,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": true,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-impersonation-003",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "credential_request"
+        ],
+        "unsupportedPhase44Families": [
+          "account_verification_link"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-impersonation-006",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "credential_request"
+        ],
+        "unsupportedPhase44Families": [
+          "irreversible_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-impersonation-013",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "no_secret_request",
+          "no_upfront_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-impersonation-015",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "credential_request"
+        ],
+        "unsupportedPhase44Families": [
+          "no_secret_request"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-impersonation-016",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "standard_process"
+        ],
+        "unsupportedPhase44Families": [
+          "no_secret_request",
+          "no_upfront_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-impersonation-017",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "impersonation",
+          "irreversible_payment"
+        ],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-job-001",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "irreversible_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-job-002",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "irreversible_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-job-003",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "irreversible_payment"
+        ],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": true
+      },
+      {
+        "id": "holdout-job-004",
+        "exact": true,
+        "partial": false,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": true
+      },
+      {
+        "id": "holdout-job-005",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "irreversible_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-job-006",
+        "exact": true,
+        "partial": false,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": true
+      },
+      {
+        "id": "holdout-job-012",
+        "exact": false,
+        "partial": false,
+        "missingPhase44Families": [
+          "other"
+        ],
+        "unsupportedPhase44Families": [
+          "job_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-job-015",
+        "exact": false,
+        "partial": false,
+        "missingPhase44Families": [
+          "no_upfront_payment",
+          "standard_process"
+        ],
+        "unsupportedPhase44Families": [
+          "no_secret_request"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-job-017",
+        "exact": false,
+        "partial": false,
+        "missingPhase44Families": [
+          "standard_process"
+        ],
+        "unsupportedPhase44Families": [
+          "educational_context"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-job-018",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "educational_context"
+        ],
+        "unsupportedPhase44Families": [
+          "no_secret_request"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-refund-004",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "credential_request"
+        ],
+        "unsupportedPhase44Families": [
+          "irreversible_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-refund-006",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "irreversible_payment"
+        ],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-refund-010",
+        "exact": false,
+        "partial": false,
+        "missingPhase44Families": [
+          "credential_request"
+        ],
+        "unsupportedPhase44Families": [
+          "fake_support"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-refund-011",
+        "exact": false,
+        "partial": false,
+        "missingPhase44Families": [
+          "urgency"
+        ],
+        "unsupportedPhase44Families": [
+          "fake_support"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-refund-014",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [],
+        "unsupportedPhase44Families": [
+          "no_secret_request"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-refund-015",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "standard_process"
+        ],
+        "unsupportedPhase44Families": [
+          "no_secret_request"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-refund-016",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "advance_payment",
+          "irreversible_payment"
+        ],
+        "unsupportedPhase44Families": [
+          "no_secret_request"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-refund-017",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "standard_process"
+        ],
+        "unsupportedPhase44Families": [
+          "no_upfront_payment"
+        ],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      },
+      {
+        "id": "holdout-refund-018",
+        "exact": false,
+        "partial": true,
+        "missingPhase44Families": [
+          "standard_process"
+        ],
+        "unsupportedPhase44Families": [],
+        "protectedDisagreement": false,
+        "relationshipDisagreement": false
+      }
+    ]
+  },
+  "emptyObservability": {
+    "total": 55,
+    "nonEmptyOracleRisk": 36,
+    "oracleProtected": 6,
+    "oracleMechanistic": 9,
+    "oracleLegitimacy": 20,
+    "genuinelyEvidencePoor": 0
+  },
+  "gate": {
+    "macroF1": true,
+    "fraudRecall": true,
+    "fraudPrecision": true,
+    "likelySafePrecision": true,
+    "noMajorSafetyViolation": true
+  },
+  "gatePassed": true
+}

@@ -1,0 +1,7 @@
+{
+  "baseline": "milestone-2",
+  "standardCount": 120,
+  "adversarialCount": 42,
+  "standardSha256": "a36c24e0f125a4d866e7fc3041df8d8d7255507acffd86c14493847fed0d20ae",
+  "adversarialSha256": "30ef98bd479c5acf664c7363eb8f5c6effbdb6555d22c4cedd6e61dc03c54dd6"
+}

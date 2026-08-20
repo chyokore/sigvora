@@ -1,0 +1,41 @@
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+coverage/
+.pnpm-store/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+
+# Provider and application caches
+.sigvora-cache/
+*.log
+logs/
+
+# Temporary and local run state
+.tmp/
+tmp/
+temp/
+*.tmp
+*.swp
+*~
+tests/diagnostics/phase-5-8-4d-v2-*
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

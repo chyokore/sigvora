@@ -1,0 +1,11 @@
+version: "1"
+kind: miner
+protocol: generic
+name: Sigvora Fraud Intelligence
+# TODO: Replace after Telegraph assigns a miner ID.
+id: "TODO_TELEGRAPH_MINER_ID"
+# TODO: Replace with the deployed HTTPS origin; localhost is not registrable.
+base_url: "https://TODO_DEPLOYED_SIGVORA_HOST"
+intents:
+  - name: FRAUD_DETECTION
+    endpoint: /v1/fraud/analyze

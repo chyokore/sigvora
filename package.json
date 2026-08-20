@@ -1,0 +1,46 @@
+{
+  "name": "sigvora",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic fraud intelligence API baseline",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "eval": "tsc -p tsconfig.json && node dist/scripts/evaluate.js",
+    "eval:adversarial": "tsc -p tsconfig.json && node dist/scripts/evaluate.js --failures",
+    "eval:failures": "tsc -p tsconfig.json && node dist/scripts/evaluate.js --failures",
+    "eval:compare": "tsc -p tsconfig.json && node dist/scripts/evaluate.js --compare",
+    "eval:delta": "tsc -p tsconfig.json && node dist/scripts/evaluate.js --compare",
+    "eval:real": "tsc -p tsconfig.json && node dist/scripts/evaluate-real.js",
+    "eval:v2-cache": "tsc -p tsconfig.json && node dist/scripts/evaluate-v2-cache.js",
+    "eval:v2-holdout": "tsc -p tsconfig.json && node dist/scripts/evaluate-v2-holdout.js",
+    "audit:handoff": "tsx scripts/audit-handoff-phase-5-6.ts",
+    "audit:compatibility": "tsx scripts/evaluate-compatibility-phase-5-7.ts",
+    "audit:compatibility:v2": "tsx scripts/evaluate-compatibility-phase-5-7-v2.ts",
+    "audit:policy:5.8.4": "tsx scripts/evaluate-policy-phase-5-8-4.ts",
+    "provider:smoke": "tsc -p tsconfig.json && node dist/scripts/provider-smoke.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.1",
+    "fastify": "^5.5.0",
+    "openai": "^7.4.0",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.34.0",
+    "@types/node": "^24.3.0",
+    "eslint": "^9.34.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.41.0",
+    "vitest": "^3.2.4"
+  }
+}

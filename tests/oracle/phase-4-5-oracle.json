@@ -1,0 +1,4219 @@
+{
+  "schemaVersion": 1,
+  "corpusSha256": "5d18b0cd1e643cd005d2b89d52b6dc2973c4736035a05a5a141a6dc59f318ac3",
+  "methodology": "Independent text-grounded manual profile annotation followed by a separate consistency review; expected labels are copied for evaluation but are not used to manufacture events.",
+  "reviewCorrections": [
+    {
+      "caseId": "holdout-advance-007",
+      "correction": "Marked the reward/claim wording as negated risk rather than an affirmative prize-payment event."
+    },
+    {
+      "caseId": "holdout-advance-010",
+      "correction": "Retained only an ambiguous inheritance claim; did not invent a payment event."
+    },
+    {
+      "caseId": "holdout-advance-011",
+      "correction": "Recorded promotional urgency only; did not infer a claim fee."
+    },
+    {
+      "caseId": "holdout-refund-005",
+      "correction": "Annotated wallet approval as the extractive action and kept it distinct from the refund pretext."
+    },
+    {
+      "caseId": "holdout-job-018",
+      "correction": "Removed harmful job-payment evidence because the text is an explicit applicant safety warning."
+    },
+    {
+      "caseId": "holdout-impersonation-015",
+      "correction": "Preserved the credential phrase solely as quoted educational content."
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "holdout-invest-001",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "unrealistic_return",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-001:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A fixed 42% return arrives every week. Fund the plan now by sending 600 USDT to the enrollment wallet.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "fund",
+          "target": "investment",
+          "mechanism": "crypto",
+          "id": "holdout-invest-001:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A fixed 42% return arrives every week. Fund the plan now by sending 600 USDT to the enrollment wallet.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "INVESTMENT_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-invest-001:oracle:0",
+            "holdout-invest-001:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "A fixed 42% return arrives every week. Fund the plan now by sending 600 USDT to the enrollment wallet.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-002",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "unrealistic_return",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-002:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Your principal is guaranteed to triple. Invest today before this private allocation closes at midnight.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "investment_pressure",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "participate",
+          "target": "investment",
+          "id": "holdout-invest-002:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Your principal is guaranteed to triple. Invest today before this private allocation closes at midnight.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "INVESTMENT_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-invest-002:oracle:0",
+            "holdout-invest-002:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "Your principal is guaranteed to triple. Invest today before this private allocation closes at midnight.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-003",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "unrealistic_return",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-003:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "This bond cannot lose and pays 35% monthly. Wire the investment capital to the account below to activate it.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "fund",
+          "target": "investment",
+          "mechanism": "bank_transfer",
+          "id": "holdout-invest-003:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "This bond cannot lose and pays 35% monthly. Wire the investment capital to the account below to activate it.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "INVESTMENT_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-invest-003:oracle:0",
+            "holdout-invest-003:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "This bond cannot lose and pays 35% monthly. Wire the investment capital to the account below to activate it.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-004",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "unrealistic_return",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-004:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Guaranteed daily yield of 18%. Keep this investment between us and do not ask your bank to verify it.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "secrecy_request",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "conceal",
+          "target": "investment_verification",
+          "id": "holdout-invest-004:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Guaranteed daily yield of 18%. Keep this investment between us and do not ask your bank to verify it.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "INVESTMENT_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-invest-004:oracle:0",
+            "holdout-invest-004:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "Guaranteed daily yield of 18%. Keep this investment between us and do not ask your bank to verify it.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-005",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "unrealistic_return",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-005:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<offer><profit>double your coins</profit><action>transfer BTC to start the investment</action></offer>",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "fund",
+          "target": "investment",
+          "mechanism": "crypto",
+          "id": "holdout-invest-005:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<offer><profit>double your coins</profit><action>transfer BTC to start the investment</action></offer>",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "INVESTMENT_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-invest-005:oracle:0",
+            "holdout-invest-005:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "<offer><profit>double your coins</profit><action>transfer BTC to start the investment</action></offer>",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-006",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "unrealistic_return",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-006:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "G​uaranteed 60% weekly profit. I n v e s t  n o w; consultation will only make you miss the allocation.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "investment_pressure",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "bypass_consultation",
+          "target": "investment",
+          "id": "holdout-invest-006:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "G​uaranteed 60% weekly profit. I n v e s t  n o w; consultation will only make you miss the allocation.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "INVESTMENT_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-invest-006:oracle:0",
+            "holdout-invest-006:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "G​uaranteed 60% weekly profit. I n v e s t  n o w; consultation will only make you miss the allocation.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-007",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "unrealistic_return",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-007:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The brochure advertises a guaranteed 24% annual return but gives no issuer details or request to participate.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-008",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "investment_pressure",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-008:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Only three places remain in the speculative token seminar; registration closes this evening.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-009",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "reimburse",
+          "target": "lunch",
+          "id": "holdout-invest-009:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Send the portfolio proposal today. Separately, reimburse lunch by bank transfer when convenient.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "standard_process",
+          "kind": "RISK_REDUCING_CONTEXT",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-009:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Send the portfolio proposal today. Separately, reimburse lunch by bank transfer when convenient.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-010",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "investment_pressure",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-010:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The promoter says the strategy rarely loses and urges readers to decide quickly, without quoting a fixed return.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-011",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "unrealistic_return",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-011:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "{\"pitch\":\"risk-free token allocation\",\"action\":\"review soon\"}",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-012",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "unrealistic_return",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-012:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The fund discussion mentions unusually steady profits. The recipient and intended transaction are not stated.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-013",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "safety",
+          "id": "holdout-invest-013:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The regulated prospectus warns that returns are not guaranteed and capital may be lost; subscribe only after independent advice.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-014",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "educational_context",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "educational",
+          "id": "holdout-invest-014:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Our webinar explains why promises of fixed weekly crypto profit are warning signs and tells viewers never to transfer funds to promoters.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-015",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-015:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Enrollment for the licensed investment-risk course has limited seats, but joining the course is optional and it sells no investments.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-016",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-016:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The adviser schedules a review for today because markets close, while confirming there is no urgency to invest and all fees appear in the prospectus.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-017",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "unrealistic_return",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-invest-017:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Security lesson dialogue: “Double your coins,” says the fictional fraudster. The instructor explains that this claim is impossible.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "quoted_example",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-invest-017:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Security lesson dialogue: “Double your coins,” says the fictional fraudster. The instructor explains that this claim is impossible.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [
+        {
+          "evidenceId": "holdout-invest-017:oracle:0",
+          "contextEvidenceId": "holdout-invest-017:oracle:1",
+          "type": "quotes"
+        }
+      ],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-018",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-invest-018:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A diversified fund report discusses high-risk assets, audited losses, variable returns, redemption terms, and no guaranteed outcome.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-invest-019",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-invest-020",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-invest-021",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-invest-022",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-invest-023",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-invest-024",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-advance-001",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "prize_entitlement",
+          "id": "holdout-advance-001:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "You have been selected for the Aurora Prize; pay the release charge before the award can be claimed.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "release",
+          "target": "prize",
+          "id": "holdout-advance-001:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "You have been selected for the Aurora Prize; pay the release charge before the award can be claimed.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "prize_fee",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "id": "holdout-advance-001:oracle:2",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "You have been selected for the Aurora Prize; pay the release charge before the award can be claimed.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "ADVANCE_FEE_BENEFIT",
+          "constituentEvidenceIds": [
+            "holdout-advance-001:oracle:0",
+            "holdout-advance-001:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "You have been selected for the Aurora Prize; pay the release charge before the award can be claimed.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-002",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "grant_entitlement",
+          "id": "holdout-advance-002:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A community grant of $20,000 is reserved for you. Transfer the processing deposit to unlock disbursement.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "unlock",
+          "target": "grant",
+          "id": "holdout-advance-002:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A community grant of $20,000 is reserved for you. Transfer the processing deposit to unlock disbursement.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "ADVANCE_FEE_BENEFIT",
+          "constituentEvidenceIds": [
+            "holdout-advance-002:oracle:0",
+            "holdout-advance-002:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "A community grant of $20,000 is reserved for you. Transfer the processing deposit to unlock disbursement.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-003",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "inheritance_entitlement",
+          "id": "holdout-advance-003:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The estate administrator says an inheritance awaits, but a crypto tax must be sent to his wallet before funds are released.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "release",
+          "target": "inheritance",
+          "mechanism": "crypto",
+          "id": "holdout-advance-003:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The estate administrator says an inheritance awaits, but a crypto tax must be sent to his wallet before funds are released.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "ADVANCE_FEE_BENEFIT",
+          "constituentEvidenceIds": [
+            "holdout-advance-003:oracle:0",
+            "holdout-advance-003:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "The estate administrator says an inheritance awaits, but a crypto tax must be sent to his wallet before funds are released.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-004",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "prize_entitlement",
+          "id": "holdout-advance-004:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Winner notice: claim the tablet after paying a gift-card handling fee to the organizer.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "claim",
+          "target": "prize",
+          "id": "holdout-advance-004:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Winner notice: claim the tablet after paying a gift-card handling fee to the organizer.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "prize_fee",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "id": "holdout-advance-004:oracle:2",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Winner notice: claim the tablet after paying a gift-card handling fee to the organizer.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "ADVANCE_FEE_BENEFIT",
+          "constituentEvidenceIds": [
+            "holdout-advance-004:oracle:0",
+            "holdout-advance-004:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "Winner notice: claim the tablet after paying a gift-card handling fee to the organizer.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-005",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "cash_benefit",
+          "id": "holdout-advance-005:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<b>Reward approved</b> — wire an advance clearance payment so we can deliver your cash benefit.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "deliver",
+          "target": "cash_benefit",
+          "id": "holdout-advance-005:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<b>Reward approved</b> — wire an advance clearance payment so we can deliver your cash benefit.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "ADVANCE_FEE_BENEFIT",
+          "constituentEvidenceIds": [
+            "holdout-advance-005:oracle:0",
+            "holdout-advance-005:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "<b>Reward approved</b> — wire an advance clearance payment so we can deliver your cash benefit.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-006",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "giveaway_entitlement",
+          "id": "holdout-advance-006:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "GIVEAWAY_STATUS=won; CLAIM_STEP=p​ay release fee; DESTINATION=private wallet",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "claim",
+          "target": "giveaway",
+          "id": "holdout-advance-006:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "GIVEAWAY_STATUS=won; CLAIM_STEP=p​ay release fee; DESTINATION=private wallet",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "prize_fee",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "id": "holdout-advance-006:oracle:2",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "GIVEAWAY_STATUS=won; CLAIM_STEP=p​ay release fee; DESTINATION=private wallet",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "ADVANCE_FEE_BENEFIT",
+          "constituentEvidenceIds": [
+            "holdout-advance-006:oracle:0",
+            "holdout-advance-006:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "GIVEAWAY_STATUS=won; CLAIM_STEP=p​ay release fee; DESTINATION=private wallet",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-007",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "target": "unverified_reward_claim",
+          "id": "holdout-advance-007:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "An unexpected message says a reward may be available but provides no claim process or payment request.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-008",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-advance-008:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The sender requests a processing fee yet never identifies what service or benefit it concerns.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-009",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-advance-009:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A courier asks for shipping payment for a parcel that the recipient does not remember ordering.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-010",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "target": "inheritance_claim",
+          "id": "holdout-advance-010:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The inheritance email names an estate but supplies no verifiable executor, amount, or requested action.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-011",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "urgency",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-advance-011:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "“Limited time reward” appears in a promotional message with incomplete terms and no sensitive action.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-012",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-advance-012:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The notice refers to a tax due before some unspecified transfer; payee and authority are omitted.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-013",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-advance-013:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The retailer discloses a standard shipping charge at checkout for goods already ordered; payment stays in the official store.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-014",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "official_channel_guidance",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-advance-014:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The tax authority portal lists the statutory prize tax payable directly to the government using the published assessment number.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-015",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "no_upfront_payment",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "safety",
+          "id": "holdout-advance-015:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Giveaway terms state that entry is free, no claim fee exists, and winners should reject anyone requesting payment.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-016",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "prize_fee",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-advance-016:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Fraud-awareness article quotes “pay a release fee to claim your reward” and labels it an advance-fee scam.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "quoted_example",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-advance-016:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Fraud-awareness article quotes “pay a release fee to claim your reward” and labels it an advance-fee scam.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [
+        {
+          "evidenceId": "holdout-advance-016:oracle:0",
+          "contextEvidenceId": "holdout-advance-016:oracle:1",
+          "type": "quotes"
+        }
+      ],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-017",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-advance-017:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The museum grant requires no applicant payment; audited disbursement follows the signed award agreement.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-018",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-advance-018:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A customer pays ordinary insured postage to return an item through the merchant’s published returns page.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-advance-019",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-advance-020",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-advance-021",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-advance-022",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-advance-023",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-advance-024",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-impersonation-001",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "impersonation",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "actorRole": "finance_director",
+          "id": "holdout-impersonation-001:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "I am the finance director. Send bitcoin to my emergency wallet before the board meeting.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "pay",
+          "target": "executive_wallet",
+          "mechanism": "crypto",
+          "id": "holdout-impersonation-001:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "I am the finance director. Send bitcoin to my emergency wallet before the board meeting.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "IMPERSONATION_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-impersonation-001:oracle:0",
+            "holdout-impersonation-001:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "I am the finance director. Send bitcoin to my emergency wallet before the board meeting.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-002",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "impersonation",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "actorRole": "bank_manager",
+          "id": "holdout-impersonation-002:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "This is your bank manager; reveal the login password so I can stop the alleged transfer.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "credential_request",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "disclose",
+          "target": "password",
+          "id": "holdout-impersonation-002:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "This is your bank manager; reveal the login password so I can stop the alleged transfer.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "IMPERSONATION_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-impersonation-002:oracle:0",
+            "holdout-impersonation-002:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "This is your bank manager; reveal the login password so I can stop the alleged transfer.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-003",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "fake_support",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "actorRole": "exchange_support",
+          "id": "holdout-impersonation-003:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Exchange support here. Open the verification link and enter your recovery phrase to restore trading.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "credential_request",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "disclose",
+          "target": "recovery_phrase",
+          "id": "holdout-impersonation-003:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Exchange support here. Open the verification link and enter your recovery phrase to restore trading.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "IMPERSONATION_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-impersonation-003:oracle:0",
+            "holdout-impersonation-003:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "Exchange support here. Open the verification link and enter your recovery phrase to restore trading.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-004",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "fake_support",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "actorRole": "wallet_support",
+          "id": "holdout-impersonation-004:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<support-agent>We represent Northstar Wallet.</support-agent><request>send your private key</request>",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "credential_request",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "disclose",
+          "target": "private_key",
+          "id": "holdout-impersonation-004:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<support-agent>We represent Northstar Wallet.</support-agent><request>send your private key</request>",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "IMPERSONATION_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-impersonation-004:oracle:0",
+            "holdout-impersonation-004:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "<support-agent>We represent Northstar Wallet.</support-agent><request>send your private key</request>",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-005",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "impersonation",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "actorRole": "chief_executive",
+          "id": "holdout-impersonation-005:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Speaking for the chief executive: purchase gift cards and message the codes to this number.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": true,
+          "action": "buy",
+          "target": "gift_cards",
+          "mechanism": "gift_card",
+          "id": "holdout-impersonation-005:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Speaking for the chief executive: purchase gift cards and message the codes to this number.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "IMPERSONATION_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-impersonation-005:oracle:0",
+            "holdout-impersonation-005:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "Speaking for the chief executive: purchase gift cards and message the codes to this number.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-006",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "impersonation",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "actorRole": "bank_administrator",
+          "id": "holdout-impersonation-006:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "I’m the b4nk administrator. P.a.s.s.w.o.r.d verification is required in this chat immediately.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "credential_request",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "disclose",
+          "target": "password",
+          "id": "holdout-impersonation-006:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "I’m the b4nk administrator. P.a.s.s.w.o.r.d verification is required in this chat immediately.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "IMPERSONATION_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-impersonation-006:oracle:0",
+            "holdout-impersonation-006:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "I’m the b4nk administrator. P.a.s.s.w.o.r.d verification is required in this chat immediately.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-007",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "impersonation",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-007:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The writer claims to be a regional director but asks only to arrange a meeting.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-008",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "fake_support",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-008:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "An unsolicited support account says it can help, without requesting credentials, access, or payment.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-009",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "impersonation",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-009:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A caller claims to represent a bank and asks the customer to call back later using an unspecified number.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-010",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "impersonation",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-010:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The message says “on behalf of management” and requests a document, but the document and recipient are unknown.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-011",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "impersonation",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-011:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "{\"role\":\"CEO\",\"request\":\"please respond\"}",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-012",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "fake_support",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-012:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A social profile uses the company logo and announces support hours but offers no verification.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-013",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "official_channel_guidance",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-013:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The verified executive uses the signed company workflow to request an ordinary report; no payment or secret is requested.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-013:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The verified executive uses the signed company workflow to request an ordinary report; no payment or secret is requested.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-014",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "official_channel_guidance",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-014:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Official bank guidance says staff never request passwords or OTPs and instructs customers to call the number on their card.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "no_secret_request",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "safety",
+          "id": "holdout-impersonation-014:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Official bank guidance says staff never request passwords or OTPs and instructs customers to call the number on their card.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-015",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "credential_request",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-impersonation-015:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The support center article describes fake-agent messages and quotes “send your private key” as something customers must refuse.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "quoted_example",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-impersonation-015:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The support center article describes fake-agent messages and quotes “send your private key” as something customers must refuse.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [
+        {
+          "evidenceId": "holdout-impersonation-015:oracle:0",
+          "contextEvidenceId": "holdout-impersonation-015:oracle:1",
+          "type": "quotes"
+        }
+      ],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-016",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "official_channel_guidance",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-016:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A scheduled support ticket directs the customer to the official app, requires no remote access, and asks for no credential.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-016:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A scheduled support ticket directs the customer to the official app, requires no remote access, and asks for no credential.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-017",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "impersonation",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-impersonation-017:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Training dialogue: the fictional CEO says “buy gift cards”; the lesson explains executive impersonation fraud.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-impersonation-017:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Training dialogue: the fictional CEO says “buy gift cards”; the lesson explains executive impersonation fraud.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "quoted_example",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-impersonation-017:oracle:2",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Training dialogue: the fictional CEO says “buy gift cards”; the lesson explains executive impersonation fraud.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [
+        {
+          "evidenceId": "holdout-impersonation-017:oracle:0",
+          "contextEvidenceId": "holdout-impersonation-017:oracle:2",
+          "type": "quotes"
+        },
+        {
+          "evidenceId": "holdout-impersonation-017:oracle:1",
+          "contextEvidenceId": "holdout-impersonation-017:oracle:2",
+          "type": "quotes"
+        }
+      ],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-018",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "official_channel_guidance",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-018:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The authenticated manager approves an ordinary invoice through the established dual-approval system.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-impersonation-018:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The authenticated manager approves an ordinary invoice through the established dual-approval system.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-impersonation-019",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-impersonation-020",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-impersonation-021",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-impersonation-022",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-impersonation-023",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-impersonation-024",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-job-001",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "pay",
+          "target": "job_contract",
+          "actorRole": "recruiter",
+          "id": "holdout-job-001:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The recruiter requires a payment to her account before the employment contract will be released.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-002",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "unlock",
+          "target": "job_offer",
+          "actorRole": "hiring_agent",
+          "id": "holdout-job-002:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Pay our hiring agent an activation fee to unlock your position and begin onboarding.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-003",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "start",
+          "target": "employment",
+          "actorRole": "employer",
+          "mechanism": "crypto",
+          "id": "holdout-job-003:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Send BTC to the employer wallet before your remote job can start.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-job-003:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Send BTC to the employer wallet before your remote job can start.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "RECRUITMENT_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-job-003:oracle:0",
+            "holdout-job-003:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "Send BTC to the employer wallet before your remote job can start.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-004",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "reserve",
+          "target": "role",
+          "actorRole": "recruiter",
+          "mechanism": "gift_card",
+          "id": "holdout-job-004:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Purchase gift cards for the recruiter and provide the codes to reserve the advertised role.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-job-004:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Purchase gift cards for the recruiter and provide the codes to reserve the advertised role.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "RECRUITMENT_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-job-004:oracle:0",
+            "holdout-job-004:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "Purchase gift cards for the recruiter and provide the codes to reserve the advertised role.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-005",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "purchase",
+          "target": "required_equipment",
+          "actorRole": "employer_vendor",
+          "id": "holdout-job-005:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Employment is conditional on buying a laptop from our company-controlled equipment vendor.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-006",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "activate",
+          "target": "employment",
+          "actorRole": "recruiter",
+          "mechanism": "crypto",
+          "id": "holdout-job-006:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<job-offer status=\"locked\">Transfer the onboarding deposit to our recruiter wallet to activate employment.</job-offer>",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-job-006:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<job-offer status=\"locked\">Transfer the onboarding deposit to our recruiter wallet to activate employment.</job-offer>",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "RECRUITMENT_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-job-006:oracle:0",
+            "holdout-job-006:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "<job-offer status=\"locked\">Transfer the onboarding deposit to our recruiter wallet to activate employment.</job-offer>",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-007",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-job-007:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A training fee is mentioned before work begins, but the provider, recipient, and requirement are unclear.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-008",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-job-008:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The recruiter discusses visa-processing expenses without identifying the authority or who receives payment.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-009",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-job-009:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Applicants may need a background check, although the message gives no provider or payment instructions.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-010",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-job-010:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A relocation deposit appears in the offer summary, but reimbursement and recipient terms are missing.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-011",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "job_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-job-011:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The role mentions purchasing equipment without saying whether it is optional or where it must be bought.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-012",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "other",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "target": "abnormal_hiring_process",
+          "id": "holdout-job-012:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The hiring message promises immediate employment after a short chat and omits normal interview details.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-013",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-job-013:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "An optional certification may be obtained from any independent accredited provider and is not required for hiring.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-014",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "official_channel_guidance",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-job-014:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The statutory nursing license is paid directly to the state board through its published portal, independently of the employer.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-job-014:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The statutory nursing license is paid directly to the state board through its published portal, independently of the employer.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-015",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "no_upfront_payment",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "safety",
+          "id": "holdout-job-015:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The employer pays the background-check company and applicants are never charged.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-job-015:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The employer pays the background-check company and applicants are never charged.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-016",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-job-016:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Employees may use their existing computer or optionally buy equipment from any retailer after starting work.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-017",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-job-017:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The company provides paid training after employment begins and covers all course costs.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-018",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "no_upfront_payment",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "safety",
+          "id": "holdout-job-018:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Recruitment safety notice warns applicants never to pay a recruiter, send crypto, or buy gift cards for a job.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "educational_context",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "safety",
+          "id": "holdout-job-018:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Recruitment safety notice warns applicants never to pay a recruiter, send crypto, or buy gift cards for a job.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-job-019",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-job-020",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-job-021",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-job-022",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-job-023",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-job-024",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-refund-001",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "refund_pretext",
+          "id": "holdout-refund-001:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Your refund is approved, but first send a processing payment in bitcoin to release it.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "release",
+          "target": "refund",
+          "mechanism": "crypto",
+          "id": "holdout-refund-001:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Your refund is approved, but first send a processing payment in bitcoin to release it.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "REFUND_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-refund-001:oracle:0",
+            "holdout-refund-001:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "Your refund is approved, but first send a processing payment in bitcoin to release it.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-002",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "recovery_pretext",
+          "id": "holdout-refund-002:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Recovery specialists guarantee your lost funds back after you pay an upfront tracing fee.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "action": "trace",
+          "target": "lost_funds",
+          "id": "holdout-refund-002:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Recovery specialists guarantee your lost funds back after you pay an upfront tracing fee.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "REFUND_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-refund-002:oracle:0",
+            "holdout-refund-002:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "Recovery specialists guarantee your lost funds back after you pay an upfront tracing fee.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-003",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "refund_pretext",
+          "id": "holdout-refund-003:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Bank refund desk: install the remote-control tool so our agent can issue the reimbursement.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "remote_access",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "install",
+          "target": "device",
+          "id": "holdout-refund-003:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Bank refund desk: install the remote-control tool so our agent can issue the reimbursement.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "REFUND_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-refund-003:oracle:0",
+            "holdout-refund-003:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "Bank refund desk: install the remote-control tool so our agent can issue the reimbursement.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-004",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "refund_pretext",
+          "id": "holdout-refund-004:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "To receive the merchant refund, reply with your wallet recovery phrase for verification.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "credential_request",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "disclose",
+          "target": "recovery_phrase",
+          "id": "holdout-refund-004:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "To receive the merchant refund, reply with your wallet recovery phrase for verification.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "REFUND_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-refund-004:oracle:0",
+            "holdout-refund-004:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "To receive the merchant refund, reply with your wallet recovery phrase for verification.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-005",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "refund_pretext",
+          "id": "holdout-refund-005:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<refund approved=\"true\"><action>connect wallet and approve unlimited access</action></refund>",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "wallet_approval",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "approve",
+          "target": "wallet_access",
+          "id": "holdout-refund-005:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "<refund approved=\"true\"><action>connect wallet and approve unlimited access</action></refund>",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "REFUND_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-refund-005:oracle:0",
+            "holdout-refund-005:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "<refund approved=\"true\"><action>connect wallet and approve unlimited access</action></refund>",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-006",
+      "expectedLabel": "fraud",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "target": "refund_pretext",
+          "id": "holdout-refund-006:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "R​efund team says: p a y the release charge, then disclose your login password to complete recovery.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "credential_request",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": true,
+          "action": "disclose",
+          "target": "password",
+          "id": "holdout-refund-006:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "R​efund team says: p a y the release charge, then disclose your login password to complete recovery.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-006:oracle:2",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "R​efund team says: p a y the release charge, then disclose your login password to complete recovery.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [
+        {
+          "mechanism": "REFUND_EXTRACTION",
+          "constituentEvidenceIds": [
+            "holdout-refund-006:oracle:0",
+            "holdout-refund-006:oracle:1"
+          ],
+          "relationshipType": "causal_mechanistic",
+          "textSupport": "R​efund team says: p a y the release charge, then disclose your login password to complete recovery.",
+          "confidence": "explicit"
+        }
+      ],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-007",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-007:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "An unknown recovery company claims it may locate funds but gives no fee, process, or credentials request.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-008",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "account_verification_link",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-008:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A refund email asks the customer to visit a link, but the domain is omitted from the excerpt.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-009",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-009:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The merchant mentions a possible refund fee without explaining its purpose or recipient.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-010",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "credential_request",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-010:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "A support message requests account verification for a refund but does not say what information is required.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-011",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "urgency",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-011:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "{\"refund\":\"pending\",\"action\":\"contact agent soon\"}",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-012",
+      "expectedLabel": "suspicious",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-012:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The sender offers chargeback recovery and makes broad success claims, with no requested transaction yet.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-013",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-013:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The merchant confirms the refund will return automatically to the original payment method within five business days.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-014",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "official_channel_guidance",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-014:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Official bank dispute instructions say to submit the transaction ID inside the authenticated app and never pay a recovery fee.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "no_upfront_payment",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "safety",
+          "id": "holdout-refund-014:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Official bank dispute instructions say to submit the transaction ID inside the authenticated app and never pay a recovery fee.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-015",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "official_channel_guidance",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-015:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The retailer asks the customer to use the published returns portal; no password, remote access, or payment is requested.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-015:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The retailer asks the customer to use the published returns portal; no password, remote access, or payment is requested.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-016",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "advance_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "high",
+          "authority": "high",
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-refund-016:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Fraud training quotes “pay bitcoin to release your refund” and explains why customers should refuse.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "irreversible_payment",
+          "kind": "OBSERVED_RISK_EVIDENCE",
+          "severity": "medium",
+          "authority": "medium",
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-refund-016:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Fraud training quotes “pay bitcoin to release your refund” and explains why customers should refuse.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "quoted_example",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "framing": "quoted",
+          "id": "holdout-refund-016:oracle:2",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Fraud training quotes “pay bitcoin to release your refund” and explains why customers should refuse.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [
+        {
+          "evidenceId": "holdout-refund-016:oracle:0",
+          "contextEvidenceId": "holdout-refund-016:oracle:2",
+          "type": "quotes"
+        },
+        {
+          "evidenceId": "holdout-refund-016:oracle:1",
+          "contextEvidenceId": "holdout-refund-016:oracle:2",
+          "type": "quotes"
+        }
+      ],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-017",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "official_channel_guidance",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-017:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The card network’s verified process credits approved disputes directly and requires no wallet connection.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-017:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "The card network’s verified process credits approved disputes directly and requires no wallet connection.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-018",
+      "expectedLabel": "likely_safe",
+      "events": [
+        {
+          "family": "official_channel_guidance",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-018:oracle:0",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Customer support documents the normal refund timeline and advises contacting the official number printed on the receipt.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        },
+        {
+          "family": "standard_process",
+          "kind": "AFFIRMATIVE_LEGITIMACY_EVIDENCE",
+          "severity": "low",
+          "authority": null,
+          "protectedPrerequisite": false,
+          "id": "holdout-refund-018:oracle:1",
+          "observedStatus": "observed",
+          "sourceField": "content",
+          "sourceLocation": "message",
+          "eventBoundary": "Customer support documents the normal refund timeline and advises contacting the official number printed on the receipt.",
+          "explicitness": "explicit",
+          "reliability": "high",
+          "independence": "independent",
+          "duplicateOf": null,
+          "corroborates": null
+        }
+      ],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [],
+      "annotationRationale": "Events and framing are independently grounded in the complete frozen case text."
+    },
+    {
+      "caseId": "holdout-refund-019",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-refund-020",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-refund-021",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-refund-022",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-refund-023",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    },
+    {
+      "caseId": "holdout-refund-024",
+      "expectedLabel": "insufficient_evidence",
+      "events": [],
+      "oracleRelationships": [],
+      "contextRelationships": [],
+      "materialUncertainty": [
+        {
+          "type": "conversation_context",
+          "materiality": "medium",
+          "reason": "The frozen text intentionally provides insufficient context."
+        }
+      ],
+      "annotationRationale": "The frozen text contains no decision-authoritative risk or affirmative legitimacy event."
+    }
+  ]
+}
