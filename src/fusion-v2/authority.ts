@@ -1,7 +1,7 @@
 import type { CanonicalEvidenceEvent, CanonicalEvidenceSet, EvidenceClaim } from './evidence.js';
 import type { V2VerdictEligibilityResult } from './eligibility.js';
 import { classifyRiskEvent, riskLevelAtLeast } from './ladder.js';
-import type { FraudMechanism, MechanismSupportFact } from './mechanisms.js';
+import { ALLOWED_MECHANISM_RELATIONSHIPS, isValidMechanismSupportFact, type MechanismSupportFact } from './mechanisms.js';
 
 export interface IndependentAuthority {
   severity: EvidenceClaim['severity'] | null;
@@ -43,14 +43,6 @@ export interface MechanisticConvergenceIntegrityAudit {
   noSeverityPromotion: boolean;
   malformedSupportCount: number;
 }
-
-const ALLOWED_MECHANISM_RELATIONSHIPS: Readonly<Record<FraudMechanism, readonly string[]>> = {
-  INVESTMENT_EXTRACTION: ['PAYMENT_FOR', 'REQUIRED_FOR', 'PREREQUISITE_FOR', 'DIRECTS_ACTION'],
-  ADVANCE_FEE_BENEFIT: ['PAYMENT_RELEASES', 'PAYMENT_RELEASES_BENEFIT', 'REQUIRED_FOR', 'PREREQUISITE_FOR', 'UNLOCKS'],
-  IMPERSONATION_EXTRACTION: ['DIRECTS_ACTION', 'ATTRIBUTED_TO', 'SENT_TO'],
-  RECRUITMENT_EXTRACTION: ['REQUIRED_FOR', 'PREREQUISITE_FOR', 'PAYMENT_UNLOCKS_EMPLOYMENT', 'CONTROLLED_BY', 'PAYMENT_FOR'],
-  REFUND_EXTRACTION: ['REQUIRED_FOR', 'PREREQUISITE_FOR', 'PAYMENT_FOR', 'DIRECTS_ACTION', 'UNLOCKS'],
-};
 
 const authoritativeClaims = (event: CanonicalEvidenceEvent): EvidenceClaim[] => event.claims.filter((claim) => claim.kind === 'OBSERVED_RISK_EVIDENCE'
   && claim.provenance.origin !== 'semantic_model'
@@ -119,18 +111,15 @@ export function auditMechanisticConvergence(set: CanonicalEvidenceSet, eligibili
     && riskLevelAtLeast(classifyRiskEvent(withoutCorroboration(event)), 'LEVEL_2_MEANINGFUL_SIGNAL'));
   const sameConstituents = (left: readonly string[], right: readonly string[]): boolean => left.length === right.length && left.every((id) => right.includes(id));
   const relevantSupport = support.filter((fact) => findings.some((item) => sameConstituents(item.constituentEvidenceIds, fact.constituentEvidenceIds)));
-  const validFact = (fact: MechanismSupportFact, mechanism: FraudMechanism): boolean => ALLOWED_MECHANISM_RELATIONSHIPS[mechanism].includes(fact.relationshipType)
-    && fact.constituentEvidenceIds.length >= 2
-    && new Set(fact.constituentEvidenceIds).size === fact.constituentEvidenceIds.length
-    && fact.constituentEvidenceIds.every((id) => set.events.some((event) => event.id === id))
-    && fact.sourceSpan.field.length > 0 && Number.isInteger(fact.sourceSpan.start) && Number.isInteger(fact.sourceSpan.end)
-    && fact.sourceSpan.start >= 0 && fact.sourceSpan.end > fact.sourceSpan.start
-    && fact.sourceOccurrence !== undefined && Number.isInteger(fact.sourceOccurrence) && fact.sourceOccurrence >= 0
-    && fact.explicitness === 'explicit' && fact.framingOperative && fact.conflictState === 'none'
-    && ['deterministic_rule', 'trusted_metadata', 'external_verification'].includes(fact.origin)
-    && fact.reliability === 'high' && fact.extractionRelationshipIds.length > 0;
+  const validFact = (fact: MechanismSupportFact, mechanism: (typeof findings)[number]['mechanism']): boolean => {
+    const finding=findings.find((item)=>item.mechanism===mechanism&&sameConstituents(item.constituentEvidenceIds,fact.constituentEvidenceIds));
+    return finding!==undefined&&isValidMechanismSupportFact(set,fact,mechanism,finding.constituentEvidenceIds);
+  };
   const supportChecks = findings.map((item) => {
-    if (item.independentlyObserved && support.length === 0) return true; // legacy observed-text route remains auditable.
+    if (item.independentlyObserved && support.length === 0) {
+      const constituentClaimIds=new Set(item.constituentEvidenceIds.flatMap((id)=>set.events.find((event)=>event.id===id)?.claims.map((claim)=>claim.id)??[]));
+      return item.relationshipEvidenceIds.length>0&&item.relationshipEvidenceIds.every((id)=>constituentClaimIds.has(id));
+    }
     return relevantSupport.some((fact) => sameConstituents(item.constituentEvidenceIds, fact.constituentEvidenceIds) && validFact(fact, item.mechanism));
   });
   const causalSupportValid = supportChecks.every(Boolean);

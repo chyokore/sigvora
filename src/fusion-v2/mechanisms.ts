@@ -1,4 +1,3 @@
-import { getIndependentAuthority } from './authority.js';
 import type { CanonicalEvidenceEvent, CanonicalEvidenceSet } from './evidence.js';
 import { classifyRiskEvent, riskLevelAtLeast } from './ladder.js';
 
@@ -56,12 +55,23 @@ const relationshipClaims = (...events: CanonicalEvidenceEvent[]): string[] => [.
   .filter((claim) => claim.provenance.origin !== 'semantic_model')
   .map((claim) => claim.id)))];
 
+export const ALLOWED_MECHANISM_RELATIONSHIPS: Readonly<Record<FraudMechanism, readonly string[]>> = {
+  INVESTMENT_EXTRACTION: ['PAYMENT_FOR', 'REQUIRED_FOR', 'PREREQUISITE_FOR', 'DIRECTS_ACTION'],
+  ADVANCE_FEE_BENEFIT: ['PAYMENT_RELEASES', 'PAYMENT_RELEASES_BENEFIT', 'REQUIRED_FOR', 'PREREQUISITE_FOR', 'UNLOCKS'],
+  IMPERSONATION_EXTRACTION: ['DIRECTS_ACTION', 'ATTRIBUTED_TO', 'SENT_TO'],
+  RECRUITMENT_EXTRACTION: ['REQUIRED_FOR', 'PREREQUISITE_FOR', 'PAYMENT_UNLOCKS_EMPLOYMENT', 'CONTROLLED_BY', 'PAYMENT_FOR'],
+  REFUND_EXTRACTION: ['REQUIRED_FOR', 'PREREQUISITE_FOR', 'PAYMENT_FOR', 'DIRECTS_ACTION', 'UNLOCKS'],
+};
+
+const independentlyAuthoritative = (event: CanonicalEvidenceEvent): boolean => event.provenances[0]?.independence === 'independent'
+  && event.independentAuthoritySeverity !== undefined;
+
 function finding(mechanism: FraudMechanism, reasonCode: string, events: CanonicalEvidenceEvent[]): MechanisticConvergenceFinding {
   return {
     mechanism,
     constituentEvidenceIds: events.map((event) => event.id),
     relationshipEvidenceIds: relationshipClaims(...events),
-    independentlyObserved: events.every((event) => getIndependentAuthority(event).independentlyAuthoritative),
+    independentlyObserved: events.every(independentlyAuthoritative),
     observedConstituents: true,
     survivesCorroborationRemoval: true,
     reasonCode,
@@ -116,7 +126,7 @@ function refundFindings(set: CanonicalEvidenceSet): MechanisticConvergenceFindin
   return pairs(set, ['advance_payment', 'other'], ['irreversible_payment', 'credential_request', 'remote_access'])
     .filter(([refund, action]) => levelAtLeast(refund, 'LEVEL_2_MEANINGFUL_SIGNAL') && levelAtLeast(action, 'LEVEL_2_MEANINGFUL_SIGNAL') && sameSource(refund, action))
     .filter(([refund, action]) => /refund|recover|recovery|reimburse/.test(textOf(refund))
-      && /fee|pay|send|credential|password|seed|remote|install|access/.test(textOf(action)))
+      && /fee|pay|send|credential|password|seed|remote|install|access|\botp\b|one[- ]time (?:password|code)|authentication code|verification code/.test(textOf(action)))
     .map(([refund, action]) => finding('REFUND_EXTRACTION', 'MECHANISTIC_REFUND_PRETEXT_REQUIRES_EXTRACTIVE_ACTION', [refund, action]));
 }
 
@@ -128,15 +138,46 @@ export const CONTROLLED_FRAUD_MECHANISMS: readonly MechanismDefinition[] = [
   { mechanism: 'REFUND_EXTRACTION', reasonCode: 'MECHANISTIC_REFUND_PRETEXT_REQUIRES_EXTRACTIVE_ACTION', find: refundFindings },
 ] as const;
 
+function explicitlyRelatesConstituents(item: MechanisticConvergenceFinding, set: CanonicalEvidenceSet): boolean {
+  const events=item.constituentEvidenceIds.map((id)=>set.events.find((event)=>event.id===id)).filter((event):event is CanonicalEvidenceEvent=>event!==undefined);
+  if(events.length!==item.constituentEvidenceIds.length)return false;
+  const texts=events.map(textOf); const joined=texts.join(' ');
+  if(item.mechanism==='INVESTMENT_EXTRACTION'){
+    const action=events[1]; const actionText=texts[1]??'';
+    if(action?.identity.family==='investment_pressure')return /\b(?:slots?|offer|activate|unlock|return|profit|yield|participat)\b/.test(actionText);
+    if(action?.identity.family==='secrecy_request')return /\b(?:bank|advisor|family|tell|disclose)\b/.test(actionText)&&/\b(?:investment|return|offer|transaction)\b/.test(actionText);
+    return /\b(?:activate|unlock|return|profit|yield|offer)\b/.test(actionText)&&/\b(?:send|pay|transfer|fund|activate)\b/.test(actionText);
+  }
+  if(item.mechanism==='ADVANCE_FEE_BENEFIT')return /(?:pay|fee|payment).{0,70}(?:claim|release|unlock|receive|obtain).{0,50}(?:prize|reward|benefit|entitlement)|(?:claim|release|unlock|receive|obtain).{0,50}(?:prize|reward|benefit|entitlement).{0,70}(?:pay|fee|payment)/.test(joined);
+  if(item.mechanism==='REFUND_EXTRACTION')return /(?:pay|fee|send|share|provide|install|access|password|seed|otp|one[- ]time|authentication code|verification code).{0,80}(?:receive|get|release|process|restore|recover).{0,50}(?:refund|reimbursement)|(?:refund|reimbursement).{0,80}(?:requires?|by|after|when|to).{0,60}(?:pay|send|share|provide|install|password|otp|code)/.test(joined);
+  if(item.mechanism==='RECRUITMENT_EXTRACTION')return /(?:pay|payment|purchase|buy|fee).{0,80}(?:before|required|activate|unlock|start|onboard|employment|job)|(?:employment|job|onboard|position).{0,80}(?:requires?|before|conditional).{0,60}(?:pay|payment|purchase|buy|fee)/.test(joined);
+  return /(?:directs?|asks?|tells?|instructs?|send|pay|share|disclose|verify).{0,80}(?:support|manager|director|ceo|bank|authority)|(?:support|manager|director|ceo|bank|authority).{0,80}(?:directs?|asks?|tells?|instructs?|send|pay|share|disclose|verify)/.test(joined);
+}
+
+const sameConstituents = (left: readonly string[], right: readonly string[]): boolean => left.length===right.length && left.every((id)=>right.includes(id));
+
+export function isValidMechanismSupportFact(set: CanonicalEvidenceSet, fact: MechanismSupportFact, mechanism: FraudMechanism, constituentIds: readonly string[]): boolean {
+  return sameConstituents(constituentIds,fact.constituentEvidenceIds)
+    && ALLOWED_MECHANISM_RELATIONSHIPS[mechanism].includes(fact.relationshipType)
+    && fact.constituentEvidenceIds.length>=2 && new Set(fact.constituentEvidenceIds).size===fact.constituentEvidenceIds.length
+    && fact.constituentEvidenceIds.every((id)=>set.events.some((event)=>event.id===id))
+    && fact.sourceSpan.field.length>0 && Number.isInteger(fact.sourceSpan.start) && Number.isInteger(fact.sourceSpan.end)
+    && fact.sourceSpan.start>=0 && fact.sourceSpan.end>fact.sourceSpan.start
+    && fact.sourceOccurrence!==undefined && Number.isInteger(fact.sourceOccurrence) && fact.sourceOccurrence>=0
+    && fact.explicitness==='explicit' && fact.framingOperative && fact.conflictState==='none'
+    && ['deterministic_rule','trusted_metadata','external_verification'].includes(fact.origin)
+    && fact.reliability==='high' && fact.extractionRelationshipIds.length>0;
+}
+
 export function evaluateMechanisticConvergence(set: CanonicalEvidenceSet, support: readonly MechanismSupportFact[] = []): MechanisticConvergenceFinding[] {
   const unique = new Map<string, MechanisticConvergenceFinding>();
   for (const definition of CONTROLLED_FRAUD_MECHANISMS) {
     for (const item of definition.find(set)) {
-      if (!item.independentlyObserved) {
-        const causal = support.find((fact) => fact.framingOperative && fact.conflictState === 'none' && fact.explicitness === 'explicit'
-          && item.constituentEvidenceIds.every((id) => fact.constituentEvidenceIds.includes(id))
-          && fact.extractionRelationshipIds.length > 0 && fact.sourceSpan.end >= fact.sourceSpan.start);
-        if (!causal) continue;
+      const relevantSupport=support.filter((fact)=>sameConstituents(item.constituentEvidenceIds,fact.constituentEvidenceIds));
+      const causal=relevantSupport.find((fact)=>isValidMechanismSupportFact(set,fact,item.mechanism,item.constituentEvidenceIds));
+      const invalidRelevantSupport=relevantSupport.some((fact)=>!isValidMechanismSupportFact(set,fact,item.mechanism,item.constituentEvidenceIds));
+      if(invalidRelevantSupport||(!explicitlyRelatesConstituents(item,set)&&!causal))continue;
+      if(causal){
         item.relationshipEvidenceIds = [...causal.extractionRelationshipIds];
       }
       const hasStrongConstituent = item.constituentEvidenceIds.some((id) => {

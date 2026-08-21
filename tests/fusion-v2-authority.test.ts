@@ -58,14 +58,14 @@ describe('Fusion V2 Phase 4.1 independent authority', () => {
     expect(auditIndependentConvergence(set, eligibility)).toMatchObject({ valid: true, survivesRemovalOfCorroborationAuthority: true });
   });
 
-  it('does not promote Level-2 authority when a Level-3 plus linked Level-2 pair uses mechanistic convergence', () => {
+  it('does not infer a causal mechanism or promote Level-2 authority from a merely co-located Level-3 plus Level-2 pair', () => {
     const paymentIdentity = { action: 'pay', target: 'crypto', anchor: { text: 'send bitcoin today' } };
     const set = deduplicateEvidence([
       observed('unrealistic_return', 'high', 'return'),
       observed('irreversible_payment', 'medium', 'payment', paymentIdentity),
       semantic('irreversible_payment', 'high', 'semantic-payment', 1, paymentIdentity),
     ]);
-    expect(evaluateV2Eligibility(set).fraud).toMatchObject({ eligible: true, route: 'mechanistic_convergence' });
+    expect(evaluateV2Eligibility(set).fraud).toMatchObject({ eligible: false, route: null });
     expect(classifyEvidenceLadder(set).map((item) => item.riskLevel)).toEqual(['LEVEL_3_STRONG_OBSERVED_BEHAVIOR', 'LEVEL_2_MEANINGFUL_SIGNAL']);
   });
 

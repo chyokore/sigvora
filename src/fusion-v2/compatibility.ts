@@ -1,4 +1,5 @@
 import type { CanonicalEvidenceEvent, CanonicalEvidenceSet } from './evidence.js';
+import { classifyRiskEvent } from './ladder.js';
 
 export type EvidenceCompatibility = 'recontextualizes' | 'coexists' | 'contradicts' | 'potentially_spoofable';
 
@@ -24,6 +25,13 @@ function isRisk(event: CanonicalEvidenceEvent): boolean {
 
 export function assessCompatibility(risk: CanonicalEvidenceEvent, legitimacy: CanonicalEvidenceEvent): EvidenceConflict {
   const family = legitimacy.identity.family;
+  const riskText=risk.claims.map((claim)=>`${claim.claim} ${claim.evidenceExcerpt??''}`).join(' ').toLowerCase();
+  const ordinaryUrgency=risk.identity.family==='urgency'&&classifyRiskEvent(risk)==='LEVEL_1_CONTEXTUAL_INDICATION'
+    && /\b(?:ordinary|normal|published|administrative|promotional|promotion|applications? close|onboarding deadline|standard deadline|business hours?)\b/.test(riskText)
+    && !/\b(?:pay|payment|credential|password|seed phrase|private key|approve|wallet|remote access|secret|do not tell|invest|transfer|irreversible|verify outside|bypass)\b/.test(riskText);
+  if(family==='standard_process'&&ordinaryUrgency){
+    return {riskEvidenceId:risk.id,legitimacyEvidenceId:legitimacy.id,compatibility:'coexists',reasonCode:'ORDINARY_LEVEL_1_URGENCY_COMPATIBLE_WITH_STANDARD_PROCESS'};
+  }
   if (educationalFamilies.has(family) && sameLocation(risk, legitimacy)) {
     return { riskEvidenceId: risk.id, legitimacyEvidenceId: legitimacy.id, compatibility: 'recontextualizes', reasonCode: 'EXPLICIT_FRAMING_CHANGES_QUOTED_RISK_MEANING' };
   }
@@ -41,4 +49,3 @@ export function analyzeCompatibility(set: CanonicalEvidenceSet): EvidenceConflic
   const legitimacy = set.events.filter((event) => event.primaryKind === 'AFFIRMATIVE_LEGITIMACY_EVIDENCE' || event.primaryKind === 'RISK_REDUCING_CONTEXT');
   return risks.flatMap((risk) => legitimacy.map((item) => assessCompatibility(risk, item)));
 }
-
