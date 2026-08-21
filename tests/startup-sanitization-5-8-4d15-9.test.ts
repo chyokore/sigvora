@@ -12,6 +12,11 @@ import { safeSerializeFrameworkError } from '../src/runtime-v2/http-safe-logger.
 import { handleStartupFailure, safeStartupFailure } from '../src/startup.js';
 
 const forbidden = /C:\\Users\\|\/home\/|file:\/\/|node_modules|\.ts:\d|\.js:\d|\bat\s|FAKE-SEED|FAKE_API_KEY|Authorization|Cookie|uncontrolled startup|\bmaybe\b|\bseventeen\b/i;
+// Combined-suite contention raised observed built-child startup from ~2-4s to
+// 6.3s. Keep the child watchdog at 10s so a hang is terminated, and give
+// Vitest 15s so that watchdog and its cleanup can complete before test timeout.
+const CHILD_WATCHDOG_MS = 10_000;
+const CHILD_TEST_TIMEOUT_MS = 15_000;
 const apps: ReturnType<typeof buildApp>[] = [];
 beforeAll(() => {
   const build = spawnSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json'], { cwd: process.cwd(), encoding: 'utf8', timeout: 120_000 });
@@ -21,15 +26,16 @@ afterAll(async () => { await Promise.all(apps.map((app) => app.close())); });
 
 function child(environment: Record<string, string>) {
   const result = spawnSync(process.execPath, ['dist/src/server.js'], {
-    cwd: process.cwd(), encoding: 'utf8', timeout: 10_000,
+    cwd: process.cwd(), encoding: 'utf8', timeout: CHILD_WATCHDOG_MS,
     env: { ...process.env, NODE_ENV: 'development', HOST: '127.0.0.1', PORT: '31979', OPENAI_API_KEY: '', ...environment },
   });
-  return { status: result.status, signal: result.signal, stdout: result.stdout, stderr: result.stderr };
+  return { status: result.status, signal: result.signal, error: result.error, stdout: result.stdout, stderr: result.stderr };
 }
 
 function expectSafeChild(result: ReturnType<typeof child>) {
   expect(result.status).toBe(1);
   expect(result.signal).toBeNull();
+  expect(result.error).toBeUndefined();
   expect(result.stdout).not.toMatch(/Server listening/);
   expect(result.stderr).toContain('SIGVORA_STARTUP_CONFIG_ERROR');
   expect(result.stderr).toContain('Runtime V2 startup configuration is invalid.');
@@ -46,11 +52,11 @@ describe('Phase 5.8.4D.15.9 typed configuration boundary', () => {
   it('throws a typed error for invalid deadline', () => expect(() => loadRuntimeV2HttpConfig({ SIGVORA_RUNTIME_V2_DEADLINE_MS: '99' })).toThrow(RuntimeV2StartupConfigError));
 });
 
-describe('Phase 5.8.4D.15.9 child-process fail-closed behavior', () => {
-  it('sanitizes invalid boolean startup', () => expectSafeChild(child({ SIGVORA_ENABLE_RUNTIME_V2: 'maybe' })));
-  it('refuses an unsafe host before bind with safe output', () => expectSafeChild(child({ SIGVORA_ENABLE_RUNTIME_V2: 'true', HOST: '0.0.0.0' })));
-  it('sanitizes invalid concurrency startup', () => expectSafeChild(child({ SIGVORA_ENABLE_RUNTIME_V2: 'false', SIGVORA_RUNTIME_V2_MAX_CONCURRENCY: 'seventeen' })));
-  it('sanitizes invalid deadline startup', () => expectSafeChild(child({ SIGVORA_ENABLE_RUNTIME_V2: 'false', SIGVORA_RUNTIME_V2_DEADLINE_MS: '99' })));
+describe.sequential('Phase 5.8.4D.15.9 child-process fail-closed behavior', () => {
+  it('sanitizes invalid boolean startup', () => expectSafeChild(child({ SIGVORA_ENABLE_RUNTIME_V2: 'maybe' })), CHILD_TEST_TIMEOUT_MS);
+  it('refuses an unsafe host before bind with safe output', () => expectSafeChild(child({ SIGVORA_ENABLE_RUNTIME_V2: 'true', HOST: '0.0.0.0' })), CHILD_TEST_TIMEOUT_MS);
+  it('sanitizes invalid concurrency startup', () => expectSafeChild(child({ SIGVORA_ENABLE_RUNTIME_V2: 'false', SIGVORA_RUNTIME_V2_MAX_CONCURRENCY: 'seventeen' })), CHILD_TEST_TIMEOUT_MS);
+  it('sanitizes invalid deadline startup', () => expectSafeChild(child({ SIGVORA_ENABLE_RUNTIME_V2: 'false', SIGVORA_RUNTIME_V2_DEADLINE_MS: '99' })), CHILD_TEST_TIMEOUT_MS);
 });
 
 describe('Phase 5.8.4D.15.9 bounded failure output', () => {
