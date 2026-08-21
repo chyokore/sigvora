@@ -5,8 +5,9 @@ import { ENGINE_VERSION, getOpenAIConfig } from './config.js';
 import { analyzeInputSchema } from './schemas.js';
 import { OpenAIAnalysisProvider } from './providers/openai.js';
 import type { AnalysisProvider } from './providers/llm.js';
+import { registerRuntimeV2Route, type RuntimeV2RouteOptions } from './routes/v2-fraud.js';
 
-export function buildApp(options: { logger?: boolean; provider?: AnalysisProvider; allowEnvironmentProvider?: boolean } = {}) {
+export function buildApp(options: { logger?: boolean; provider?: AnalysisProvider; allowEnvironmentProvider?: boolean; runtimeV2Enabled?: boolean; runtimeV2RouteOptions?: RuntimeV2RouteOptions } = {}) {
   const app = Fastify({ logger: options.logger ?? false });
   app.get('/health', async () => ({ status: 'ok', service: 'sigvora', version: ENGINE_VERSION }));
   app.post('/v1/fraud/analyze', async (request, reply) => {
@@ -27,5 +28,6 @@ export function buildApp(options: { logger?: boolean; provider?: AnalysisProvide
       return reply.status(502).send({ error: 'provider_failure', message: 'Semantic analysis provider failed' });
     }
   });
+  if (options.runtimeV2Enabled === true) void app.register(registerRuntimeV2Route, options.runtimeV2RouteOptions ?? {});
   return app;
 }
