@@ -4,6 +4,28 @@ export const RUNTIME_V2_HTTP_DEFAULTS = Object.freeze({
   deadlineMs: 2_000,
 });
 
+/**
+ * Private-loopback resource semantics for the current deterministic runtime.
+ * Analysis runs synchronously on the main Node event loop: simultaneous socket
+ * arrivals queue callbacks and do not execute CPU analysis in parallel. The
+ * route's active guard is enforceable only for an injected runner that returns
+ * a genuinely pending Promise. It is not CPU-concurrency protection for the
+ * default runner. Deadline handling classifies elapsed time after execution;
+ * it does not interrupt or cancel synchronous work.
+ */
+export const RUNTIME_V2_PRIVATE_RESOURCE_CONTRACT = Object.freeze({
+  exposure: 'development_loopback_only',
+  execution: 'synchronous_main_event_loop',
+  simultaneousArrivalBehavior: 'callbacks_queue',
+  activeGuardScope: 'genuinely_pending_async_runner_only',
+  synchronousHttp429Required: false,
+  deadlineSemantics: 'post_execution_elapsed_classification',
+  hardCancellation: false,
+  currentControls: ['default_off', 'development_only', 'loopback_only', 'body_limit', 'private_bounded_usage', 'safe_logging'] as const,
+  futureIsolationRequiredBefore: ['overlapping_telegraph_execution', 'multi_client_private_preview', 'public_http'] as const,
+  futureIsolationCandidates: ['bounded_worker_pool', 'bounded_child_process_pool', 'queue_and_admission_limits', 'transport_timeouts', 'deployment_limits'] as const,
+});
+
 export interface RuntimeV2HttpConfig {
   runtimeV2Enabled: boolean;
   bodyLimitBytes: number;

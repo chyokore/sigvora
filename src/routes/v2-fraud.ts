@@ -45,6 +45,10 @@ export const registerRuntimeV2Route: FastifyPluginAsync<RuntimeV2RouteOptions> =
   const maxConcurrency = options.maxConcurrency ?? RUNTIME_V2_HTTP_DEFAULTS.maxConcurrency;
   const deadlineMs = options.deadlineMs ?? RUNTIME_V2_HTTP_DEFAULTS.deadlineMs;
   const run = options.run ?? runOfflineRuntimeV2;
+  // This guard bounds genuinely asynchronous injected runners. The default
+  // deterministic runner is synchronous main-thread CPU work, so request
+  // callbacks cannot overlap and this counter must not be represented as
+  // enforceable CPU-concurrency control for that execution model.
   let active = 0;
 
   app.setErrorHandler((error, request, reply) => {
@@ -86,6 +90,8 @@ export const registerRuntimeV2Route: FastifyPluginAsync<RuntimeV2RouteOptions> =
     finally { active -= 1; }
 
     const latencyMs = Number((performance.now() - started).toFixed(3));
+    // Post-execution classification only: synchronous work has already
+    // completed here and was neither interrupted nor hard-cancelled.
     if (latencyMs > deadlineMs) {
       const entry: RuntimeV2SafeLog = { requestId: request.id, method: request.method, route, status: 503, latencyMs, fields, lengths, failureCode: 'runtime_v2_deadline_exceeded', versions: result.versions };
       options.onSafeLog?.(entry);
