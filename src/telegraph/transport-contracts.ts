@@ -110,20 +110,24 @@ export const telegraphAuthModeSchema = z.enum(['none', 'bearer', 'header']);
 export type TelegraphAuthMode = z.infer<typeof telegraphAuthModeSchema>;
 
 const envVarNameSchema = z.string().min(1).max(128).regex(/^[A-Z][A-Z0-9_]*$/);
+const authHeaderNameSchema = z.string().min(1).max(128);
 export const telegraphYamlAuthSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('none') }).strict(),
-  z.object({ type: z.literal('bearer'), env_var: envVarNameSchema, value_prefix: z.string().max(64).optional() }).strict(),
-  z.object({ type: z.literal('header'), env_var: envVarNameSchema, header_name: z.string().min(1).max(128), value_prefix: z.string().max(64).optional() }).strict(),
+  z.object({ type: z.literal('bearer'), env_var: envVarNameSchema, header_name: authHeaderNameSchema.optional(), value_prefix: z.string().max(64).optional() }).strict(),
+  z.object({ type: z.literal('header'), env_var: envVarNameSchema, header_name: authHeaderNameSchema.optional(), value_prefix: z.string().max(64).optional() }).strict(),
 ]);
 
 export const TELEGRAPH_CANONICAL_INTENTS = [
-  'CHAT_COMPLETION', 'LANGUAGE_GENERATION', 'TASK_COMPLETION', 'AGENT_TASK', 'WEB_SEARCH',
-  'WEATHER_CHECK', 'WEATHER_FORECAST', 'WEATHER_RISK_ASSESSMENT', 'STORM_ALERT',
-  'DEEPFAKE_DETECTION', 'IMAGE_VERIFICATION', 'VIDEO_VERIFICATION', 'MEDIA_AUTHENTICITY_CHECK',
-  'AI_DETECTION', 'TELEGRAPH_KNOWLEDGE', 'TEXT_GENERATION', 'HIGH_PERFORMANCE_INFERENCE',
-  'CONTENT_MODERATION', 'MULTIMODAL_INFERENCE', 'IMAGE_GENERATION', 'TEXT_TO_IMAGE',
-  'TWITTER_SEARCH', 'NEWS_SEARCH', 'RESEARCH_SYNTHESIS', 'FACT_CHECK',
-  'TEXT_AUTHENTICITY_CHECK', 'CONTENT_VERIFICATION',
+  'STOCK_PRICE', 'CRYPTO_PRICE', 'FINANCIAL_DATA', 'CURRENCY_EXCHANGE',
+  'WALLET_BALANCE_CHECK', 'GAS_PRICE', 'TOKEN_HOLDER_COUNT', 'TVL_LOOKUP', 'ONCHAIN_TX_LOOKUP',
+  'WEATHER_CHECK', 'STORM_ALERT', 'WEATHER_FORECAST', 'SPORTS_SCORE', 'GAME_RESULT',
+  'SSL_VERIFICATION', 'CVE_LOOKUP', 'IP_GEOLOCATION', 'URL_SCAN',
+  'WEB_SEARCH', 'NEWS_HEADLINES', 'NEWS_SEARCH', 'RESEARCH_SYNTHESIS', 'RESEARCH_QUERY',
+  'ACADEMIC_SEARCH', 'FACT_CHECK', 'TWITTER_SEARCH',
+  'LANGUAGE_GENERATION', 'CHAT_COMPLETION', 'TEXT_GENERATION', 'TASK_COMPLETION', 'AGENT_TASK',
+  'SENTIMENT_ANALYSIS', 'TEXT_CLASSIFICATION', 'CONTENT_MODERATION', 'CONTENT_VERIFICATION',
+  'AI_TEXT_DETECTION', 'TEXT_AUTHENTICITY_CHECK', 'CONTENT_EXTRACTION', 'LANGUAGE_TRANSLATION',
+  'FRAUD_DETECTION',
 ] as const;
 export const telegraphCanonicalIntentSchema = z.enum(TELEGRAPH_CANONICAL_INTENTS);
 
@@ -133,12 +137,12 @@ export const telegraphIntentPlanningSchema = z.discriminatedUnion('state', [
 ]);
 
 const signalMappingSchema = z.object({
-  label_field: z.string().min(1).max(128).optional(),
-  confidence_field: z.string().min(1).max(128).optional(),
-  reason_field: z.string().min(1).max(128).optional(),
+  label_field: z.string().min(1).max(128).regex(/^[A-Za-z_][A-Za-z0-9_-]*$/).optional(),
+  confidence_field: z.string().min(1).max(128).regex(/^[A-Za-z_][A-Za-z0-9_-]*$/).optional(),
+  reason_field: z.string().min(1).max(128).regex(/^[A-Za-z_][A-Za-z0-9_-]*$/).optional(),
 }).strict();
 
-const onChainFieldSchema = z.object({
+const directOnChainFieldSchema = z.object({
   index: z.number().int().nonnegative(),
   name: z.string().min(1).max(128),
   source_path: z.string().min(1).max(256),
@@ -146,15 +150,16 @@ const onChainFieldSchema = z.object({
   transform_rule: z.string().min(1).max(128).optional(),
 }).strict();
 
-export const telegraphOnChainSchema = z.object({
-  transform: z.enum(['direct', 'llm']),
-  min_price_usdc: z.number().nonnegative().optional(),
-  fields: z.object({
-    strings: z.array(onChainFieldSchema).optional(),
-    integers: z.array(onChainFieldSchema).optional(),
-    bools: z.array(onChainFieldSchema).optional(),
-  }).strict().optional(),
-  request: z.array(z.object({
+const llmOnChainFieldSchema = z.object({
+  index: z.number().int().nonnegative(),
+  name: z.string().min(1).max(128),
+  source_path: z.string().min(1).max(256).optional(),
+  multiplier: z.number().finite().optional(),
+  transform_rule: z.string().min(1).max(128).optional(),
+  description: z.string().min(1).max(500).optional(),
+}).strict();
+
+const onChainRequestSchema = z.array(z.object({
     endpoint: z.string().min(1).max(128),
     method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
     query_params: z.record(z.string(), z.object({
@@ -166,8 +171,34 @@ export const telegraphOnChainSchema = z.object({
       format: z.literal('chat_messages').optional(), type: z.enum(['float', 'int']).optional(), optional: z.boolean().optional(),
     }).strict()).optional(),
     content_type: z.string().min(1).max(128).optional(),
-  }).strict()).min(1).optional(),
-}).strict();
+  }).strict()).min(1).optional();
+
+const onChainCommon = {
+  min_price_usdc: z.number().nonnegative().optional(),
+  request: onChainRequestSchema,
+};
+
+export const telegraphOnChainSchema = z.discriminatedUnion('transform', [
+  z.object({
+    transform: z.literal('direct'),
+    ...onChainCommon,
+    fields: z.object({
+      strings: z.array(directOnChainFieldSchema).optional(),
+      integers: z.array(directOnChainFieldSchema).optional(),
+      bools: z.array(directOnChainFieldSchema).optional(),
+    }).strict().optional(),
+  }).strict(),
+  z.object({
+    transform: z.literal('llm'),
+    ...onChainCommon,
+    prompt_template: z.string().min(1).optional(),
+    fields: z.object({
+      strings: z.array(llmOnChainFieldSchema).optional(),
+      integers: z.array(llmOnChainFieldSchema).optional(),
+      bools: z.array(llmOnChainFieldSchema).optional(),
+    }).strict().optional(),
+  }).strict(),
+]);
 
 const httpsUrlSchema = z.url().refine((value) => value.startsWith('https://') && !value.toUpperCase().includes('TODO'), 'A non-placeholder HTTPS URL is required.');
 const slugSchema = z.string().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -196,17 +227,13 @@ const limitationSchema = z.object({
   operator: z.enum(['lte', 'gte', 'lt', 'gt', 'eq']).optional(),
 }).strict();
 
-const operationalSchema = z.object({
-  rate_limit_per_sec: z.number().nonnegative().optional(), cache_ttl_sec: z.number().int().nonnegative().optional(),
-  circuit_threshold: z.number().int().nonnegative().optional(), circuit_cooldown_seconds: z.number().int().nonnegative().optional(),
-}).strict();
-
 const genericMinerFields = {
   version: z.literal('1'), kind: z.literal('miner'), protocol: z.literal('generic'),
   name: z.string().min(1).max(160), description: z.string().min(1).max(1_000).optional(),
   auth: telegraphYamlAuthSchema, endpoints: z.array(endpointSchema).min(1),
   on_chain: telegraphOnChainSchema, docs: docsSchema.optional(), limitations: z.array(limitationSchema).optional(),
-  operational: operationalSchema.optional(),
+  rate_limit_per_sec: z.number().nonnegative().optional(), cache_ttl_sec: z.number().int().nonnegative().optional(),
+  circuit_threshold: z.number().int().nonnegative().optional(), circuit_cooldown_seconds: z.number().int().nonnegative().optional(),
 };
 
 export const telegraphGenericMinerDraftSchema = z.object({

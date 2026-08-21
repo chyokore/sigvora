@@ -28,7 +28,7 @@ const draft = {
 const deployable = {
   version: '1' as const, kind: 'miner' as const, protocol: 'generic' as const, id: 91,
   slug: 'sigvora-fraud-intelligence', name: 'Sigvora Fraud Intelligence', base_url: 'https://sigvora.example',
-  auth, endpoints: [endpoint], semantics: { supported_intents: ['CONTENT_VERIFICATION' as const], signal_mapping: { label_field: 'verdict', confidence_field: 'confidence', reason_field: 'reasonCodes.0' } },
+  auth, endpoints: [endpoint], semantics: { supported_intents: ['FRAUD_DETECTION' as const], signal_mapping: { label_field: 'label', confidence_field: 'confidence', reason_field: 'reason' } },
   on_chain: onChain,
 };
 
@@ -101,10 +101,10 @@ describe('Phase 5.8.4D.19 YAML planning and deployable schemas', () => {
   it('rejects unsupported old top-level intents shape', () => expect(telegraphGenericMinerDeployableSchema.safeParse({ ...deployable, intents: [{ name: 'FRAUD_DETECTION' }] }).success).toBe(false));
   it('requires a slug', () => expect(telegraphGenericMinerDeployableSchema.safeParse({ ...deployable, slug: undefined }).success).toBe(false));
   it('rejects unsupported signal_mapping.type', () => expect(telegraphGenericMinerDeployableSchema.safeParse({ ...deployable, semantics: { ...deployable.semantics, signal_mapping: { type: 'fraud', label_field: 'verdict' } } }).success).toBe(false));
-  it('does not treat FRAUD_DETECTION as canonical', () => expect(telegraphGenericMinerDeployableSchema.safeParse({ ...deployable, semantics: { supported_intents: ['FRAUD_DETECTION'] } }).success).toBe(false));
+  it('treats FRAUD_DETECTION as canonical', () => expect(telegraphGenericMinerDeployableSchema.safeParse({ ...deployable, semantics: { supported_intents: ['FRAUD_DETECTION'] } }).success).toBe(true));
   it('prevents unresolved intent from becoming deployable', () => expect(telegraphGenericMinerDeployableSchema.safeParse({ ...deployable, semantics: undefined, intent_resolution: draft.intent_resolution }).success).toBe(false));
   it('requires an on_chain model without choosing a transaction contract', () => { expect(telegraphGenericMinerDeployableSchema.safeParse({ ...deployable, on_chain: undefined }).success).toBe(false); expect(telegraphGenericMinerDeployableSchema.parse(deployable).on_chain).toEqual({ transform: 'direct' }); });
-  it('permits only label, confidence, and reason signal mappings', () => expect(telegraphGenericMinerDeployableSchema.parse(deployable).semantics.signal_mapping).toEqual({ label_field: 'verdict', confidence_field: 'confidence', reason_field: 'reasonCodes.0' }));
+  it('permits only flat label, confidence, and reason signal mappings', () => expect(telegraphGenericMinerDeployableSchema.parse(deployable).semantics.signal_mapping).toEqual({ label_field: 'label', confidence_field: 'confidence', reason_field: 'reason' }));
 });
 
 describe('Phase 5.8.4D.19 existing manifest and no-transport proof', () => {
