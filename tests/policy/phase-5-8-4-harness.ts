@@ -14,6 +14,8 @@ import {
 import type { Phase583PolicyExpectation } from './phase-5-8-3-policy-development.js';
 import { PHASE_5_8_3_POLICY_CORPUS_V2 } from './phase-5-8-3-policy-development-v2.js';
 import { PHASE_5_8_4_CONSTRUCTIONS, type PolicyCaseConstruction } from './phase-5-8-4-constructions.js';
+import { PHASE_5_8_3_POLICY_CORPUS_V3 } from './phase-5-8-3-policy-development-v3.js';
+import { PHASE_5_8_4_CONSTRUCTIONS_V3, constructPolicyCaseV3, constructionV3ForCaseId } from './phase-5-8-4-constructions-v3.js';
 import { buildCaseInvariantTrace } from '../../src/policy-evaluator/probes.js';
 import type { CaseInvariantTrace } from '../../src/policy-evaluator/invariants.js';
 
@@ -134,4 +136,47 @@ export function verifyFrozenCorpus(): void {
   if (!PHASE_5_8_3_POLICY_CORPUS_V2.every((item) => Object.keys(item.expected).length === 10)) throw new Error('Phase 5.8.3 v2 expectation schema mismatch');
   const hash = createHash('sha256').update(JSON.stringify(PHASE_5_8_3_POLICY_CORPUS_V2)).digest('hex');
   if (!hash) throw new Error('Phase 5.8.3 v2 corpus hash unavailable');
+}
+
+export function executePolicyCaseV3(index: number): PolicyCaseResult {
+  const item = PHASE_5_8_3_POLICY_CORPUS_V3[index];
+  if (!item) throw new Error(`Unknown Phase 5.8.3 v3 policy index ${index}`);
+  const declared = constructionV3ForCaseId(item.id);
+  const construction = constructPolicyCaseV3(declared);
+  const set = deduplicateEvidence(construction.claims);
+  const beforeEligibility = structuredClone(set);
+  const eligibility = evaluateV2Eligibility(set, construction.uncertainty, construction.mechanismSupport);
+  const decision = selectFinalV2Decision(set, eligibility);
+  const independentAudit = auditIndependentConvergence(set, eligibility);
+  const mechanisticAudit = auditMechanisticConvergence(set, eligibility, construction.mechanismSupport);
+  const eventAuthorityEvidenceIds = set.events.filter((event) => event.eventAuthoritySeverity !== undefined).map((event) => event.id);
+  const independentAuthorityEvidenceIds = set.events.filter((event) => event.independentAuthoritySeverity !== undefined).map((event) => event.id);
+  const invariantFailures = invariants(set, construction);
+  const confidencePenaltyCodes = new Set(['CONFIDENCE_HIGH_MATERIAL_UNCERTAINTY','CONFIDENCE_MEDIUM_MATERIAL_UNCERTAINTY','CONFIDENCE_EVIDENCE_CONTRADICTION','CONFIDENCE_SEMANTIC_INFERENCE_DEPENDENCE','CONFIDENCE_UNDETERMINED_INDEPENDENCE','CONFIDENCE_COMPONENT_DISAGREEMENT','CONFIDENCE_DUPLICATE_ONLY_AGREEMENT','CONFIDENCE_WEAK_COVERAGE','CONFIDENCE_NEAR_BOUNDARY']);
+  const confidenceLimited = decision.reasonCodes.some((code) => confidencePenaltyCodes.has(code));
+  const actual: Phase583PolicyExpectation = {
+    eventAuthority: eventAuthorityEvidenceIds.length > 0,
+    independentAuthority: independentAuthorityEvidenceIds.length > 0,
+    protectedEligible: eligibility.protectedEvidenceIds.length > 0,
+    independentConvergence: eligibility.fraud.route === 'independent_convergence',
+    mechanisticConvergence: eligibility.mechanisticConvergence.length > 0,
+    likelySafeBlocked: !eligibility.likelySafe.eligible,
+    uncertainty: eligibility.uncertainty.length > 0,
+    reviewRecommended: decision.reviewRecommended,
+    confidenceLimited,
+    safetyInvariant: invariantFailures.length ? ('failed' as never) : 'preserved',
+  };
+  const keys = Object.keys(item.expected) as Array<keyof Phase583PolicyExpectation>;
+  const mismatchFields = keys.filter((key) => actual[key] !== item.expected[key]);
+  const compositeClaimIds = new Set(declared.evidence.filter((entry) => entry.compositeGroup).map((entry) => `${item.id}:${entry.id}`));
+  const helperEvidenceIds = new Set(declared.context.filter((entry) => entry.includes('helper')).map((entry) => `${item.id}:${entry}`));
+  const invariantTrace = buildCaseInvariantTrace({ caseId:item.id,before:beforeEligibility,after:set,eligibility,uncertainty:construction.uncertainty,mechanismSupport:construction.mechanismSupport,compositeClaimIds,helperEvidenceIds });
+  return { caseId:item.id,scenario:item.name,category:categoryFor(index),actual,eventAuthorityEvidenceIds,independentAuthorityEvidenceIds,protectedEvidenceIds:eligibility.protectedEvidenceIds,independentConvergenceSupportingIds:eligibility.fraud.route==='independent_convergence'?eligibility.fraud.supportingEvidenceIds:[],mechanisticConstituentIds:[...new Set(eligibility.mechanisticConvergence.flatMap((finding)=>finding.constituentEvidenceIds))],mechanismSupport:construction.mechanismSupport,mechanisticAuditValid:mechanisticAudit.valid,mechanisticAuditApplicable:mechanisticAudit.applicable,reasonCodes:[...new Set([eligibility.fraud.explanationCode,eligibility.likelySafe.explanationCode,...decision.reasonCodes,independentAudit.valid?'INDEPENDENT_AUDIT_VALID':'INDEPENDENT_AUDIT_INVALID',mechanisticAudit.valid?'MECHANISTIC_AUDIT_VALID':'MECHANISTIC_AUDIT_INVALID'])],invariantFailures,mismatchFields,passed:mismatchFields.length===0,expected:item.expected,constructionSnapshot:declared,constructedEvidenceSnapshot:construction,canonicalEvidenceSummary:set,likelySafeState:eligibility.likelySafe,uncertaintyState:eligibility.uncertainty,review:{recommended:decision.reviewRecommended,reasonCodes:decision.reviewReasonCodes},confidence:{value:decision.confidence,limited:confidenceLimited,reasonCodes:decision.reasonCodes.filter((code)=>code.startsWith('CONFIDENCE_'))},independentAudit,mechanisticAudit,invariantTrace };
+}
+
+export function verifyFrozenCorpusV3(): void {
+  if (PHASE_5_8_3_POLICY_CORPUS_V3.length !== 60 || PHASE_5_8_4_CONSTRUCTIONS_V3.length !== 60) throw new Error('Phase 5.8.3 v3 corpus/construction count mismatch');
+  const ids=PHASE_5_8_3_POLICY_CORPUS_V3.map((item)=>item.id);
+  if(new Set(ids).size!==60||JSON.stringify(ids)!==JSON.stringify(PHASE_5_8_4_CONSTRUCTIONS_V3.map((item)=>item.caseId)))throw new Error('Phase 5.8.3 v3 corpus/construction identity mismatch');
+  if(!PHASE_5_8_3_POLICY_CORPUS_V3.every((item)=>Object.keys(item.expected).length===10))throw new Error('Phase 5.8.3 v3 expectation schema mismatch');
 }

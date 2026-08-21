@@ -50,7 +50,9 @@ export function buildHypothesisSupport(set: CanonicalEvidenceSet, eligibility: V
     const observedEvents = supportingEvents.filter((event) => event.provenances.some((item) => item.origin !== 'semantic_model'));
     const corroboratingEvidenceIds = supportingEvents.filter((event) => event.claims.some((claim) => claim.kind === 'SEMANTIC_CORROBORATION')).map((event) => event.id);
     const legitimacyEvidenceIds = eligibility.ladder.filter((item) => item.legitimacyLevel === 'LEGITIMACY_2_AFFIRMATIVE_EVIDENCE' || item.legitimacyLevel === 'LEGITIMACY_3_VERIFIED_LEGITIMACY').map((item) => item.evidenceId);
-    const contradictionIds = [...new Set(eligibility.conflicts.filter((item) => item.compatibility !== 'recontextualizes').flatMap((item) => [item.riskEvidenceId, item.legitimacyEvidenceId]))];
+    const contradictionIds = [...new Set(eligibility.conflicts
+      .filter((item) => item.compatibility === 'contradicts' || item.compatibility === 'potentially_spoofable')
+      .flatMap((item) => [item.riskEvidenceId, item.legitimacyEvidenceId]))];
     const reasonCodes = [support.explanationCode];
     if (inferredEvidenceIds.length > 0) reasonCodes.push('SUPPORT_DEPENDS_ON_SEMANTIC_INFERENCE');
     if (corroboratingEvidenceIds.length > 0) reasonCodes.push('SUPPORT_HAS_CORROBORATION');
@@ -75,4 +77,3 @@ export function buildHypothesisSupport(set: CanonicalEvidenceSet, eligibility: V
     return [hypothesis, summary];
   })) as unknown as Record<V2Hypothesis, HypothesisSupportSummary>;
 }
-

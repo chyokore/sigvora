@@ -20,7 +20,9 @@ const probe = (invariantId: NamedInvariantId, applicable: boolean, evidenceIds: 
 
 export function buildCaseInvariantTrace(input: CaseInvariantInput): CaseInvariantTrace {
   const {before,after,eligibility,mechanismSupport}=input;
-  const duplicateIds=after.events.filter((event)=>event.independentAuthoritySeverity!==undefined&&event.provenances.some((p)=>p.independence==='duplicates_existing')).map((event)=>event.id);
+  const duplicateIds=after.events.filter((event)=>event.independentAuthoritySeverity!==undefined
+    && event.provenances.some((p)=>p.independence==='duplicates_existing')
+    && !event.claims.some((claim)=>claim.kind==='OBSERVED_RISK_EVIDENCE'&&claim.provenance.origin!=='semantic_model'&&claim.provenance.independence==='independent')).map((event)=>event.id);
   const corroborationIds=after.events.filter((event)=>event.independentAuthoritySeverity!==undefined&&event.claims.some((c)=>c.kind==='SEMANTIC_CORROBORATION')&&event.claims.every((c)=>c.kind!=='OBSERVED_RISK_EVIDENCE'||c.provenance.independence!=='independent')).map((event)=>event.id);
   const compositeIds=after.events.filter((event)=>event.independentAuthoritySeverity!==undefined&&event.claims.some((claim)=>input.compositeClaimIds.has(claim.id))).map((event)=>event.id);
   const duplicateSlots=eligibility.mechanisticConvergence.filter((finding)=>new Set(finding.constituentEvidenceIds).size!==finding.constituentEvidenceIds.length).flatMap((finding)=>finding.constituentEvidenceIds);
