@@ -33,18 +33,28 @@ export interface RuntimeV2HttpConfig {
   deadlineMs: number;
 }
 
+export class RuntimeV2StartupConfigError extends Error {
+  readonly code = 'SIGVORA_STARTUP_CONFIG_ERROR';
+  readonly subsystem = 'runtime_v2_http';
+
+  constructor(internalMessage: string) {
+    super(internalMessage);
+    this.name = 'RuntimeV2StartupConfigError';
+  }
+}
+
 function parseBoolean(value: string | undefined): boolean {
   if (value === undefined || value === 'false') return false;
   if (value === 'true') return true;
-  throw new Error('SIGVORA_ENABLE_RUNTIME_V2 must be exactly "true" or "false".');
+  throw new RuntimeV2StartupConfigError('SIGVORA_ENABLE_RUNTIME_V2 must be exactly "true" or "false".');
 }
 
 function parseBoundedInteger(value: string | undefined, name: string, fallback: number, minimum: number, maximum: number): number {
   if (value === undefined) return fallback;
-  if (!/^\d+$/.test(value)) throw new Error(`${name} must be an integer between ${minimum} and ${maximum}.`);
+  if (!/^\d+$/.test(value)) throw new RuntimeV2StartupConfigError(`${name} must be an integer between ${minimum} and ${maximum}.`);
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed < minimum || parsed > maximum) {
-    throw new Error(`${name} must be an integer between ${minimum} and ${maximum}.`);
+    throw new RuntimeV2StartupConfigError(`${name} must be an integer between ${minimum} and ${maximum}.`);
   }
   return parsed;
 }
@@ -62,6 +72,6 @@ export function assertRuntimeV2DevelopmentAccess(config: RuntimeV2HttpConfig, en
   if (!config.runtimeV2Enabled) return;
   const loopbackHosts = new Set(['127.0.0.1', '::1', 'localhost']);
   if (environment.NODE_ENV !== 'development' || !loopbackHosts.has(host.toLowerCase())) {
-    throw new Error('Runtime V2 HTTP may only be enabled in development on an explicit loopback host.');
+    throw new RuntimeV2StartupConfigError('Runtime V2 HTTP may only be enabled in development on an explicit loopback host.');
   }
 }
