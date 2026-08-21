@@ -1,7 +1,7 @@
 import type { EvidenceClaim, EvidenceKind, EvidenceSourceField } from '../fusion-v2/evidence.js';
 import { CANONICAL_EVIDENCE_FAMILIES, type CanonicalEvidenceFamily } from '../fusion-v2/taxonomy.js';
 import type { EvidenceUncertainty, UncertaintyType } from '../fusion-v2/uncertainty.js';
-import type { MechanismSupportFact } from '../fusion-v2/mechanisms.js';
+import { ALLOWED_MECHANISM_RELATIONSHIPS, type MechanismSupportFact } from '../fusion-v2/mechanisms.js';
 import type { CanonicalExtractedEvent, CanonicalExtractedRelationship, CanonicalExtractionGraph } from './canonical-types.js';
 import type { ExtractedEvidenceEvent, ExtractionObservability, ExtractorUncertainty } from './types.js';
 
@@ -86,6 +86,7 @@ const RISK_SEVERITY: Readonly<Partial<Record<CanonicalEvidenceFamily, Severity>>
   urgency: 'medium', impersonation: 'medium', irreversible_payment: 'medium', secrecy_request: 'medium', prize_fee: 'high',
   fake_support: 'medium', job_payment: 'high', investment_pressure: 'medium', wallet_approval: 'high', remote_access: 'high', invoice_change: 'high',
 });
+const SUPPORTED_MECHANISM_RELATIONSHIPS = new Set(Object.values(ALLOWED_MECHANISM_RELATIONSHIPS).flat());
 
 const normalized = (value: string): string => value.trim().toLowerCase().replace(/\s+/g, ' ');
 const firstOnly = (values: readonly string[]): string | undefined => values.length === 1 ? values[0] : undefined;
@@ -205,6 +206,18 @@ function claimFor(event: CanonicalExtractedEvent, observations: readonly Extract
   };
 }
 
+function hasValidMechanismProvenance(claim: EvidenceClaim): boolean {
+  const anchor = claim.identity.anchor;
+  return claim.provenance.origin === 'deterministic_rule'
+    && claim.provenance.reliability === 'high'
+    && claim.identity.source.field === claim.provenance.sourceField
+    && Boolean(claim.identity.source.location)
+    && anchor !== undefined
+    && typeof anchor.start === 'number' && typeof anchor.end === 'number'
+    && Number.isInteger(anchor.start) && Number.isInteger(anchor.end)
+    && anchor.start >= 0 && anchor.end > anchor.start;
+}
+
 export function mapCanonicalExtractionToFusion(graph: CanonicalExtractionGraph, observability?: ExtractionObservability): ExtractionToFusionHandoff {
   const diagnostics: ExtractionToFusionHandoff['diagnostics'] = {
     mappedEventIds: [], withheldEvents: [], mappedRelationshipIds: [], unmappedRelationships: [], authorityWarnings: [], taxonomyWarnings: [], framingWarnings: [], conflictWarnings: [], unmappedUncertainty: [], materialLimitations: [],
@@ -269,25 +282,46 @@ export function mapCanonicalExtractionToFusion(graph: CanonicalExtractionGraph, 
     claims.push(claimFor(event, observations, mapping.family, kind, severity)); diagnostics.mappedEventIds.push(event.canonicalEventId);
   }
 
+  const mappedClaimsByCanonicalEvent = new Map<string, EvidenceClaim[]>();
+  for (const canonicalEventId of diagnostics.mappedEventIds) {
+    const mapped = claims.filter((claim) => claim.id === `extraction-v2:${canonicalEventId}` && hasValidMechanismProvenance(claim));
+    if (mapped.length) mappedClaimsByCanonicalEvent.set(canonicalEventId, mapped);
+  }
   const conflictingRelationshipIds = new Set(graph.conflicts.filter((item) => item.type === 'RELATIONSHIP_CONFLICT').flatMap((item) => item.relationshipIds));
   for (const relationship of graph.relationships) {
-    const reasonCode = conflictingRelationshipIds.has(relationship.canonicalRelationshipId) ? 'RELATIONSHIP_CONFLICT_RETAINED_OUTSIDE_FUSION'
-      : ['REIMBURSED_BY', 'OPTIONAL_FOR', 'INDEPENDENT_OF', 'PAYMENT_FOR', 'PAYMENT_RELEASES', 'PREREQUISITE_FOR', 'REQUIRED_FOR', 'ATTRIBUTED_TO', 'SENT_TO', 'UNLOCKS', 'CONTROLLED_BY', 'DIRECTS_ACTION', 'BENEFITS'].includes(relationship.type)
-        ? 'DOMAIN_RELATIONSHIP_USED_AS_CONTEXT_BUT_NOT_REPRESENTABLE_IN_FUSION_IDENTITY_RELATIONSHIPS'
-        : 'NO_FROZEN_FUSION_RELATIONSHIP_MAPPING';
-    diagnostics.unmappedRelationships.push({ canonicalRelationshipId: relationship.canonicalRelationshipId, reasonCode });
-    if (conflictingRelationshipIds.has(relationship.canonicalRelationshipId)) diagnostics.conflictWarnings.push(`RELATIONSHIP_CONFLICT:${relationship.canonicalRelationshipId}`);
     const raw = relationship.sourceRelationships[0];
     const span = raw?.source;
     const framing = raw?.framing;
-    if (raw && span) mechanismSupport.push({
+    const endpointClaims = [
+      mappedClaimsByCanonicalEvent.get(relationship.subjectCanonicalEventId) ?? [],
+      mappedClaimsByCanonicalEvent.get(relationship.objectCanonicalEventId) ?? [],
+    ];
+    const endpointsSurvived = endpointClaims.every((items) => items.length > 0);
+    const relationshipConflicted = conflictingRelationshipIds.has(relationship.canonicalRelationshipId);
+    const supported = SUPPORTED_MECHANISM_RELATIONSHIPS.has(relationship.type);
+    const framingOperative = framing?.polarity === 'affirmed' && !framing.educational && !framing.fictional && !framing.warning;
+    const traceValid = raw !== undefined && span !== undefined
+      && Number.isInteger(span.originalStart) && Number.isInteger(span.originalEnd) && span.originalStart >= 0 && span.originalEnd > span.originalStart
+      && raw.occurrence !== undefined && Number.isInteger(raw.occurrence) && raw.occurrence >= 0
+      && raw.explicitness === 'explicit' && raw.origin === 'deterministic_rule'
+      && relationship.sourceRelationshipIds.length > 0;
+    const eligibleForMechanismSupport = supported && endpointsSurvived && !relationshipConflicted && framingOperative && traceValid;
+    const reasonCode = !endpointsSurvived ? 'MECHANISM_SUPPORT_ENDPOINT_WITHHELD'
+      : !supported ? 'NO_SUPPORTED_MECHANISM_RELATIONSHIP'
+        : relationshipConflicted ? 'RELATIONSHIP_CONFLICT_RETAINED_OUTSIDE_FUSION'
+          : !framingOperative ? 'MECHANISM_SUPPORT_NON_OPERATIVE'
+            : !traceValid ? 'MECHANISM_SUPPORT_INVALID_TRACE'
+              : 'DOMAIN_RELATIONSHIP_RETAINED_WITH_MECHANISM_SUPPORT';
+    diagnostics.unmappedRelationships.push({ canonicalRelationshipId: relationship.canonicalRelationshipId, reasonCode });
+    if (relationshipConflicted) diagnostics.conflictWarnings.push(`RELATIONSHIP_CONFLICT:${relationship.canonicalRelationshipId}`);
+    if (eligibleForMechanismSupport && raw && span && framing) mechanismSupport.push({
       relationshipType: relationship.type,
-      constituentEvidenceIds: [`event:extraction-v2:${relationship.subjectCanonicalEventId}`, `event:extraction-v2:${relationship.objectCanonicalEventId}`],
+      constituentEvidenceIds: endpointClaims.flat().map((claim) => `event:${claim.id}`),
       sourceSpan: { field: span.field, start: span.originalStart, end: span.originalEnd },
-      ...(raw.occurrence === undefined ? {} : { sourceOccurrence: raw.occurrence }),
+      sourceOccurrence: raw.occurrence as number,
       explicitness: raw.explicitness,
-      framingOperative: framing?.polarity === 'affirmed' && !framing.educational && !framing.fictional && !framing.warning,
-      conflictState: conflictingRelationshipIds.has(relationship.canonicalRelationshipId) ? 'conflicted' : 'none',
+      framingOperative: true,
+      conflictState: 'none',
       origin: 'deterministic_rule', reliability: 'high', extractionRelationshipIds: [...relationship.sourceRelationshipIds],
     });
   }
