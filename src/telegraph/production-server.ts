@@ -47,14 +47,15 @@ export function buildTelegraphProductionApp(
   const config = parseTelegraphProductionConfig(input);
   const app = buildTelegraphHttpApp({ auth: { mode: 'none' } }, dependencies.http);
 
-  app.addHook('onRequest', async (request, reply) => {
-    if (!isAnalyzeRequest(request)) return;
-    if (safeProductionCredential(request.headers[TELEGRAPH_PRODUCTION_HEADER.toLowerCase()], config.apiKey)) return;
-    await reply.code(401).send(createTelegraphTransportFailure('TRANSPORT_UNAUTHORIZED', 'Transport authorization failed.'));
-  });
-
   app.addHook('preHandler', async (request, reply) => {
-    if (!isAnalyzeRequest(request) || dependencies.execute === undefined) return;
+    if (!isAnalyzeRequest(request)) return;
+    if (mediaType(request) !== 'application/json') {
+      return reply.code(415).send(createTelegraphTransportFailure('TRANSPORT_INVALID_REQUEST', 'Transport request content type is unsupported.'));
+    }
+    if (!safeProductionCredential(request.headers[TELEGRAPH_PRODUCTION_HEADER.toLowerCase()], config.apiKey)) {
+      return reply.code(401).send(createTelegraphTransportFailure('TRANSPORT_UNAUTHORIZED', 'Transport authorization failed.'));
+    }
+    if (dependencies.execute === undefined) return;
     const parsed = telegraphTransportRequestEnvelopeSchema.safeParse(request.body);
     if (!parsed.success) {
       return reply.code(400).send(createTelegraphTransportFailure('TRANSPORT_INVALID_REQUEST', 'Transport request envelope is invalid.'));
@@ -138,4 +139,8 @@ function transportFailureStatus(code: string): 400 | 401 | 413 | 429 | 500 | 503
 
 function isAnalyzeRequest(request: FastifyRequest): boolean {
   return request.method === 'POST' && request.url.split('?', 1)[0] === '/analyze';
+}
+
+function mediaType(request: FastifyRequest): string {
+  return request.headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase() ?? '';
 }
