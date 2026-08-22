@@ -1,8 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { buildTelegraphHttpApp, type TelegraphHttpDependencies } from './http.js';
-import { createTelegraphTransportFailure } from './transport-contracts.js';
+import { buildTelegraphHttpApp, telegraphHttpResponseSchema, type TelegraphHttpDependencies, type TelegraphHttpResponse } from './http.js';
+import { createTelegraphTransportFailure, telegraphTransportRequestEnvelopeSchema } from './transport-contracts.js';
 import {
   TELEGRAPH_PRODUCTION_HEADER,
   parseTelegraphProductionConfig,
@@ -17,10 +17,12 @@ export const TELEGRAPH_PRODUCTION_NOT_READY = Object.freeze({ status: 'not_ready
 export interface TelegraphProductionAppDependencies {
   http?: TelegraphHttpDependencies;
   isReady?: () => boolean;
+  execute?: (request: unknown) => Promise<TelegraphHttpResponse>;
 }
 
 export interface TelegraphProductionServerDependencies extends TelegraphProductionAppDependencies {
   buildApp?: typeof buildTelegraphProductionApp;
+  closeExecution?: () => Promise<void>;
 }
 
 export interface TelegraphProductionServerHandle {
@@ -51,6 +53,28 @@ export function buildTelegraphProductionApp(
     await reply.code(401).send(createTelegraphTransportFailure('TRANSPORT_UNAUTHORIZED', 'Transport authorization failed.'));
   });
 
+  app.addHook('preHandler', async (request, reply) => {
+    if (!isAnalyzeRequest(request) || dependencies.execute === undefined) return;
+    const parsed = telegraphTransportRequestEnvelopeSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.code(400).send(createTelegraphTransportFailure('TRANSPORT_INVALID_REQUEST', 'Transport request envelope is invalid.'));
+    }
+    const requestId = parsed.data.transport?.requestId;
+    try {
+      const response = telegraphHttpResponseSchema.parse(await dependencies.execute(parsed.data));
+      const status = 'status' in response && response.status === 'TRANSPORT_FAILURE' ? transportFailureStatus(response.error.code) : 200;
+      if (status === 429) reply.header('Retry-After', '1');
+      return reply.code(status).send(response);
+    } catch (error) {
+      const code = executionFailureCode(error);
+      const transportCode = code === 'RATE_LIMITED' ? 'TRANSPORT_RATE_LIMITED' : code === 'TIMEOUT' ? 'TRANSPORT_TIMEOUT' : 'TRANSPORT_INTERNAL_ERROR';
+      const status = code === 'RATE_LIMITED' ? 429 : code === 'TIMEOUT' || code === 'SHUTDOWN' ? 503 : 500;
+      if (status === 429) reply.header('Retry-After', '1');
+      const message = status === 429 ? 'Transport request was not admitted.' : code === 'TIMEOUT' ? 'Transport request execution timed out.' : code === 'SHUTDOWN' ? 'Transport request execution is unavailable.' : 'Transport request could not be completed.';
+      return reply.code(status).send(createTelegraphTransportFailure(transportCode, message, requestId));
+    }
+  });
+
   app.get('/healthz', async () => TELEGRAPH_PRODUCTION_HEALTH);
   app.get('/readyz', async (_request, reply) => {
     let ready = false;
@@ -79,6 +103,7 @@ export async function startTelegraphProductionServer(
     const address = app.server.address() as AddressInfo | null;
     if (address === null || address.port !== config.port) throw new Error('unavailable');
   } catch {
+    await dependencies.closeExecution?.().catch(() => undefined);
     await app.close().catch(() => undefined);
     throw new TelegraphProductionServerError();
   }
@@ -90,9 +115,25 @@ export async function startTelegraphProductionServer(
     close: async () => {
       if (closed) return;
       closed = true;
+      await dependencies.closeExecution?.().catch(() => undefined);
       await app.close();
     },
   };
+}
+
+function executionFailureCode(error: unknown): 'RATE_LIMITED' | 'TIMEOUT' | 'INTERNAL' | 'SHUTDOWN' {
+  if (typeof error !== 'object' || error === null || !('code' in error)) return 'INTERNAL';
+  const code = error.code;
+  return code === 'RATE_LIMITED' || code === 'TIMEOUT' || code === 'SHUTDOWN' ? code : 'INTERNAL';
+}
+
+function transportFailureStatus(code: string): 400 | 401 | 413 | 429 | 500 | 503 {
+  if (code === 'TRANSPORT_INVALID_REQUEST') return 400;
+  if (code === 'TRANSPORT_UNAUTHORIZED') return 401;
+  if (code === 'TRANSPORT_TOO_LARGE') return 413;
+  if (code === 'TRANSPORT_RATE_LIMITED') return 429;
+  if (code === 'TRANSPORT_TIMEOUT') return 503;
+  return 500;
 }
 
 function isAnalyzeRequest(request: FastifyRequest): boolean {

@@ -1,11 +1,19 @@
 import { pathToFileURL } from 'node:url';
-import { loadTelegraphProductionConfig, TelegraphProductionConfigError } from './production-config.js';
+import { TelegraphProductionConfigError } from './production-config.js';
+import { loadTelegraphProductionRuntimeConfig } from './production-runtime-config.js';
+import { createTelegraphProductionWorkerPool } from './production-worker-pool.js';
 import { startTelegraphProductionServer, TELEGRAPH_PRODUCTION_STARTUP_ERROR } from './production-server.js';
 
 export async function runTelegraphProductionServerCli(): Promise<void> {
   try {
-    const config = loadTelegraphProductionConfig(process.env);
-    const server = await startTelegraphProductionServer(config);
+    const config = loadTelegraphProductionRuntimeConfig(process.env);
+    const execution = createTelegraphProductionWorkerPool(config.execution);
+    await execution.whenReady().catch(async (error: unknown) => { await execution.close(); throw error; });
+    const server = await startTelegraphProductionServer(config.transport, {
+      execute: execution.execute,
+      isReady: execution.isReady,
+      closeExecution: execution.close,
+    });
     process.stdout.write(`SIGVORA_TELEGRAPH_PRODUCTION_READY host=${server.host} port=${server.port}\n`);
     let closing = false;
     const shutdown = async (): Promise<void> => {
