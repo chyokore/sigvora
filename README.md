@@ -1,95 +1,139 @@
 # Sigvora
 
-Sigvora is an evidence-first fraud intelligence engine designed to analyze digital scam and fraud signals while preserving provenance, uncertainty, evidence independence, and explainable decision boundaries.
+Evidence-aware fraud intelligence for autonomous agents and dApps.
 
-The project currently provides a TypeScript/Fastify API, an offline deterministic analysis path, an optional validated OpenAI semantic provider, bounded hybrid fusion, and a separately developed Fusion V2 evidence architecture. It is active research and engineering work—not a claim of production readiness or real-world benchmark superiority.
+Sigvora analyzes submitted content and context for fraud risk while preserving uncertainty when evidence is insufficient. Its canonical HTTP route and Telegraph-compatible flat request route are backed by the same deterministic analytical pipeline, producing a stable label, confidence, reason, and bounded evidence summary without relying on external AI inference.
 
-## Why it exists
+## Why Sigvora
 
-Fraud detection often fails when a system treats keywords, duplicated descriptions, model confidence, and genuinely independent evidence as interchangeable. Sigvora instead models what was observed, where it came from, whether it is independent, what uncertainty remains, and which policy boundary authorizes a decision.
+Fraud systems can become overconfident when they treat repeated wording, missing information, and independent evidence as equivalent. Sigvora keeps those concepts separate. Its public outcomes are:
 
-## Current capabilities
+- `fraud`
+- `suspicious`
+- `likely_safe`
+- `insufficient_evidence`
 
-- `POST /v1/fraud/analyze` with `deterministic`, `llm`, and `hybrid` modes.
-- Offline deterministic normalization, signal extraction, scoring, confidence, and verdict selection.
-- Optional OpenAI Responses API integration with Structured Outputs and Zod validation.
-- Sanitized provider diagnostics, bounded retries, timeout handling, and deterministic hybrid fallback.
-- Synthetic standard and adversarial corpora with integrity manifests and offline evaluation tooling.
-- Deterministic Extraction V2 primitives for framing, event extraction, relationships, canonicalization, and policy handoff.
-- Fusion V2 evidence provenance, identity, deduplication, authority, evidence ladder, protected-risk, convergence, uncertainty, review, and confidence components behind a development boundary.
+`insufficient_evidence` is intentionally distinct from `likely_safe`: Sigvora does not manufacture certainty when the submitted evidence cannot support it.
 
-Fusion V2 is not represented as the public API's finished production decision path. Its versioned policy and evaluator work remains under controlled development.
+## What is different
+
+- Evidence-aware fraud classification with explicit insufficient-evidence handling.
+- Deterministic outputs with confidence and concise reason codes.
+- Preserved uncertainty and review recommendations.
+- Strict public schemas and sanitized transport failures.
+- Worker-isolated execution with bounded concurrency, queueing, and timeouts.
+- Canonical HTTP and Telegraph flat on-chain-compatible request boundaries.
+- No external AI/provider dependency in the production Telegraph path.
 
 ## Architecture
 
-```text
-request
-  -> validation and normalization
-  -> deterministic evidence extraction
-  -> scoring and verdict selection
-  -> optional validated semantic assessment
-  -> bounded hybrid fusion
-  -> stable API response
-
-Extraction V2 development boundary
-  -> framing and source spans
-  -> typed events and relationships
-  -> canonical extraction graph
-  -> policy handoff
-
-Fusion V2 development boundary
-  -> evidence identity and provenance
-  -> deduplication and corroboration
-  -> event and independent authority
-  -> evidence ladder and protected classification
-  -> independent/mechanistic convergence
-  -> eligibility, review, and confidence
+```mermaid
+flowchart TD
+    C["Telegraph / Agent / dApp"]
+    C --> H["POST /analyze"]
+    C --> O["POST /analyze/on-chain"]
+    H --> E["Canonical transport envelope"]
+    O --> E
+    E --> A["Bounded worker admission"]
+    A --> W["Isolated worker thread"]
+    W --> P["Fraud analysis and public projection"]
+    P --> R["Structured fraud intelligence"]
 ```
 
-Key directories:
+Both routes enter the same worker-backed analytical stack. The `/analyze/on-chain` route is only a flat transport adapter; it does not introduce a second scorer or an on-chain-specific fraud policy.
 
-- `src/`: API, deterministic engine, provider integration, Extraction V2, and Fusion V2.
-- `tests/`: unit, integration, adversarial, integrity, and versioned policy specifications.
-- `scripts/`: offline evaluators, diagnostics, audits, and explicitly gated paid evaluation commands.
-- `telegraph/`: draft Telegraph miner metadata; it contains placeholders and performs no registration.
+## API
 
-## Evidence-first design
+All production analysis requests require the `X-Sigvora-Key` header. Never put the credential in source control or request examples.
 
-Sigvora distinguishes observed risk evidence, semantic corroboration, semantic inference, affirmative legitimacy evidence, risk-reducing context, uncertainty, and absence of evidence. Canonical evidence retains source identity and provenance so duplicate wording cannot automatically manufacture independent authority.
+### Canonical HTTP request
 
-Semantic confidence is diagnostic. It does not establish evidence identity or independently authorize a fraud verdict. Absence of evidence is not affirmative proof of legitimacy.
+`POST /analyze`
 
-## Deterministic Extraction V2
+```json
+{
+  "input": {
+    "content": "Urgent: send your seed phrase to fictional AcmeWallet support.",
+    "url": "https://example.invalid/fictional-support",
+    "context": "A fictional support message supplied for analysis."
+  }
+}
+```
 
-Extraction V2 contains deterministic, offline components for:
+`content` and `url` are optional individually, but at least one must contain usable text. `context` is optional.
 
-- source segmentation and framing;
-- typed event and relationship extraction;
-- conservative normalization and canonicalization;
-- composite and occurrence preservation;
-- uncertainty and relationship-conflict handoff;
-- extraction observability and integrity auditing.
+### Telegraph flat on-chain-compatible request
 
-These components are evaluated with synthetic development fixtures. They do not fetch supplied URLs or inspect external wallet or blockchain state.
+`POST /analyze/on-chain`
 
-## Fusion V2
+```json
+{
+  "content": "Urgent: send your seed phrase to fictional AcmeWallet support.",
+  "url": "https://example.invalid/fictional-support",
+  "context": "A fictional support message supplied for analysis."
+}
+```
 
-Fusion V2 is an internal development boundary for provenance-aware policy decisions. Its policy corpus is versioned and frozen between explicitly authorized phases. Recent work added durable, exactly-once evaluator infrastructure and named invariant observability, but no new freeze-gate run has been authorized since that infrastructure was added.
+This route validates the same three analytical fields, constructs the canonical `{ "input": ... }` envelope internally, and delegates to the existing worker-backed executor.
 
-Fusion V1 and the current public API behavior remain preserved while Fusion V2 is developed separately.
+### Public response
 
-## Supported inputs
+For a completed analysis with a decision, Telegraph consumes these stable top-level fields:
 
-The current endpoint accepts:
+```json
+{
+  "kind": "ANALYSIS_WITH_DECISION",
+  "label": "fraud",
+  "confidence": 0.98,
+  "reason": "evidence_withheld"
+}
+```
 
-- message `content`;
-- an optional syntactically valid `url` field;
-- optional surrounding `context`;
-- an explicit analysis `mode`.
+The actual response also includes a validated `analysis.result` object containing the analytical status, evidence strength, bounded evidence summaries, uncertainty, review recommendation, recommended actions, degradation state, and component versions. Decisionless degraded results, analytical failures, and transport failures use separate explicit response variants rather than fabricated decision fields.
 
-The URL is treated as submitted text. Sigvora does not currently fetch it or provide live reputation analysis.
+`confidence` is decision confidence under the currently submitted evidence. It is not a probability of future harm or a guarantee of correctness.
 
-Transaction hashes, wallet analysis, screenshots, images, uploaded files, video, and smart-contract inspection are roadmap items only. They are not currently wired into the product.
+## Telegraph integration
+
+Sigvora declares the single `FRAUD_DETECTION` intent.
+
+- Standard HTTP forwarding uses `POST /analyze` and the canonical nested request envelope.
+- Telegraph on-chain request mapping uses `POST /analyze/on-chain` because the mapper constructs flat top-level request fields.
+- Both routes use the same analytical pipeline and return the same public analytical result for equivalent input.
+- Telegraph can normalize miner-specific output schemas; Sigvora exposes the stable `label`, `confidence`, and `reason` fields for signal mapping.
+- Direct on-chain output mapping projects `label`, `reason`, and `confidence × 10000` into Telegraph's `OnChainData` fields.
+
+The repository configuration describes compatibility only. Sigvora has not been registered as a Telegraph miner, and this repository does not perform wallet, payment, registration, or contract operations.
+
+The manifest currently uses candidate miner ID `9071` and slug `sigvora`. Their uniqueness must be confirmed through Telegraph's registration process before the configuration is treated as registrable identity state.
+
+## Deployment status
+
+The canonical `/analyze` route has been validated on controlled Render staging. The newly committed `/analyze/on-chain` route still requires deployment and external revalidation, so this README does not claim that route is currently live at the staging hostname.
+
+## Security boundaries
+
+The production Telegraph transport has validated controls for:
+
+- dedicated `X-Sigvora-Key` authentication;
+- strict request schemas and a 32 KiB body limit;
+- isolated worker execution;
+- two workers, a bounded queue, and a hard analytical timeout;
+- sanitized errors and validated worker responses;
+- `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`;
+- no application CORS;
+- no external AI/provider dependency in the production Telegraph path.
+
+Secrets, seed phrases, private keys, authentication credentials, and unnecessarily sensitive personal data should never be submitted for real-world analysis.
+
+## Limitations
+
+- Submitted URLs are analyzed as supplied text; Sigvora does not fetch them.
+- Sigvora does not inspect wallets, transactions, smart contracts, or blockchain state.
+- Telegraph-compatible on-chain request transport is implemented, but direct contract execution and registration are separate future integration steps.
+- An uncertain or sparse submission may intentionally return `insufficient_evidence`.
+- The current staging service uses Render Free and may experience cold starts; it is not presented as a production availability guarantee.
+- Fraud analysis is decision support, not financial, legal, or law-enforcement advice.
 
 ## Running locally
 
@@ -97,47 +141,12 @@ Requirements: Node.js 22 or later and npm.
 
 ```sh
 npm install
+npm run build
 ```
 
-Copy `.env.example` to `.env`, fill only the settings needed locally, then run:
+The Telegraph production server requires the validated production environment settings, including `SIGVORA_TELEGRAPH_API_KEY`; see the production configuration modules. Do not commit `.env` files.
 
-```sh
-npm run dev
-```
-
-Health check:
-
-```text
-GET /health
-```
-
-Analysis endpoint:
-
-```text
-POST /v1/fraud/analyze
-```
-
-Example body:
-
-```json
-{
-  "content": "Send a fee to claim your prize immediately.",
-  "context": "Optional surrounding context",
-  "mode": "deterministic"
-}
-```
-
-## Environment configuration
-
-Supported variables are documented in `.env.example`:
-
-- `HOST`, `PORT`, `LOG_LEVEL`
-- `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_TIMEOUT_MS`, `OPENAI_MAX_RETRIES`
-- `SIGVORA_RUN_PAID_EVAL`, `SIGVORA_EVAL_LIMIT`
-
-Deterministic mode requires no provider key. Never commit `.env`; it is ignored by Git. Real-provider evaluation is disabled unless explicitly opted in.
-
-## Tests
+## Verification
 
 ```sh
 npm run lint
@@ -146,32 +155,17 @@ npm run build
 npm test
 ```
 
-Additional audit and evaluation commands are listed in `package.json`. Some commands intentionally evaluate frozen policy corpora or use paid providers and should be run only under the authorization and environment conditions documented by those scripts.
+The repository includes focused offline tests for transport contracts, authentication, worker isolation, response security, on-chain request compatibility, deterministic extraction, and frozen fraud-policy integrity. Paid-provider and frozen evaluation commands are separately gated and are not required by the production Telegraph path.
 
-## Evaluation methodology
+## Repository layout
 
-Sigvora retains deterministic development corpora, adversarial fixtures, integrity hashes, policy specifications, and evaluator scripts in the repository. Failures are treated as evidence rather than silently removed. Evaluators report field-level or classification metrics appropriate to their corpus.
+- `src/telegraph/`: Telegraph contracts, adapters, production transport, worker isolation, and public projection.
+- `src/runtime-v2/`: deterministic runtime orchestration and response formatting.
+- `src/extraction-v2/`: deterministic evidence extraction and handoff.
+- `src/fusion-v2/`: provenance-aware evidence and decision policy.
+- `telegraph/`: Telegraph miner YAML configuration.
+- `tests/`: focused unit, contract, integration, security, and integrity tests.
 
-The fixtures are synthetic and development-oriented. Results are not a Telegraph Canonical Score, do not establish production accuracy, and should not be generalized to unseen attackers, languages, or real-world distributions.
+## Project context
 
-## Development status
-
-- Deterministic API baseline: implemented.
-- Adversarial and semantic-provider infrastructure: implemented.
-- Extraction V2: deterministic development pipeline implemented and under evaluation.
-- Fusion V2: staged policy architecture and evaluator infrastructure under controlled development.
-- Deployment, miner registration, wallet operations, and frontend: not implemented.
-
-## Telegraph Hackathon context
-
-Sigvora is being prepared as a possible fraud-analysis miner for the Telegraph Protocol `FRAUD_DETECTION` intent. The repository includes draft miner metadata only. It does not perform Telegraph registration, payments, blockchain transactions, wallet operations, or deployment.
-
-## Roadmap
-
-Potential future work, subject to explicit design and safety review, includes transaction-hash enrichment, wallet intelligence, URL reputation, screenshots and document analysis, media inputs, smart-contract inspection, deployment, and Telegraph integration.
-
-## Security and responsible use
-
-Sigvora provides risk-analysis assistance, not financial, legal, or law-enforcement advice. Do not submit secrets, seed phrases, private keys, authentication credentials, or unnecessarily sensitive personal data. Provider-backed modes may transmit submitted content to the configured provider; use deterministic mode when external processing is inappropriate.
-
-If you discover a security issue, avoid publishing exploitable details or real credentials in a public issue. Contact the repository owner through a private channel when one is provided.
+Sigvora is being prepared for Telegraph's miner ecosystem as a focused `FRAUD_DETECTION` capability. Its design prioritizes credible uncertainty, narrow public contracts, and explicit operational boundaries over unsupported feature claims.

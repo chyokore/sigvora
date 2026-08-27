@@ -1,11 +1,73 @@
 version: "1"
 kind: miner
 protocol: generic
+id: 9071
+slug: sigvora
 name: Sigvora Fraud Intelligence
-# TODO: Replace after Telegraph assigns a miner ID.
-id: "TODO_TELEGRAPH_MINER_ID"
-# TODO: Replace with the deployed HTTPS origin; localhost is not registrable.
-base_url: "https://TODO_DEPLOYED_SIGVORA_HOST"
-intents:
-  - name: FRAUD_DETECTION
-    endpoint: /v1/fraud/analyze
+description: Evidence-aware fraud intelligence for agents and dApps, with deterministic confidence and explicit insufficient-evidence handling.
+base_url: https://sigvora-staging.onrender.com
+
+auth:
+  type: header
+  header_name: X-Sigvora-Key
+  env_var: SIGVORA_TELEGRAPH_API_KEY
+
+endpoints:
+  - path: /analyze
+    external_path: /analyze
+    method: POST
+    description: Analyze submitted content and context for fraud-risk evidence.
+    content_type: application/json
+
+semantics:
+  supported_intents:
+    - FRAUD_DETECTION
+  signal_mapping:
+    label_field: label
+    confidence_field: confidence
+    reason_field: reason
+
+rate_limit_per_sec: 1
+cache_ttl_sec: 0
+circuit_threshold: 3
+circuit_cooldown_seconds: 30
+
+on_chain:
+  transform: direct
+  min_price_usdc: 0.01
+  fields:
+    strings:
+      - index: 0
+        name: label
+        source_path: label
+      - index: 1
+        name: reason
+        source_path: reason
+    integers:
+      - index: 0
+        name: confidence_x10000
+        source_path: confidence
+        multiplier: 10000
+  request:
+    - endpoint: analyze/on-chain
+      method: POST
+      content_type: application/json
+      body:
+        content:
+          source: strings.0
+        url:
+          source: strings.1
+          optional: true
+        context:
+          source: strings.2
+          optional: true
+
+docs:
+  repository: https://github.com/chyokore/sigvora
+
+limitations:
+  - code: MAX_BODY_SIZE
+    message: Requests are limited to 32 KiB.
+    property: size_bytes
+    value_bytes: 32768
+    operator: lte
