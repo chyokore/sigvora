@@ -47,6 +47,13 @@ export function buildTelegraphProductionApp(
   const config = parseTelegraphProductionConfig(input);
   const app = buildTelegraphHttpApp({ auth: { mode: 'none' } }, dependencies.http);
 
+  app.addHook('onSend', async (_request, reply, payload) => {
+    reply.header('Cache-Control', 'no-store');
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('Referrer-Policy', 'no-referrer');
+    return payload;
+  });
+
   app.addHook('preHandler', async (request, reply) => {
     if (!isAnalyzeRequest(request)) return;
     if (mediaType(request) !== 'application/json') {
