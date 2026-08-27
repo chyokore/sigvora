@@ -2,6 +2,11 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { buildTelegraphHttpApp, telegraphHttpResponseSchema, type TelegraphHttpDependencies, type TelegraphHttpResponse } from './http.js';
+import { TELEGRAPH_HTTP_BODY_LIMIT_BYTES } from './http-config.js';
+import {
+  adaptTelegraphOnChainRequest,
+  TELEGRAPH_ON_CHAIN_ANALYZE_ROUTE,
+} from './on-chain-request-adapter.js';
 import { createTelegraphTransportFailure, telegraphTransportRequestEnvelopeSchema } from './transport-contracts.js';
 import {
   TELEGRAPH_PRODUCTION_HEADER,
@@ -62,8 +67,14 @@ export function buildTelegraphProductionApp(
     if (!safeProductionCredential(request.headers[TELEGRAPH_PRODUCTION_HEADER.toLowerCase()], config.apiKey)) {
       return reply.code(401).send(createTelegraphTransportFailure('TRANSPORT_UNAUTHORIZED', 'Transport authorization failed.'));
     }
-    if (dependencies.execute === undefined) return;
-    const parsed = telegraphTransportRequestEnvelopeSchema.safeParse(request.body);
+    if (dependencies.execute === undefined) {
+      if (!isOnChainAnalyzeRequest(request)) return;
+      return reply.code(500).send(createTelegraphTransportFailure('TRANSPORT_INTERNAL_ERROR', 'Transport request could not be completed.'));
+    }
+    const candidate = isOnChainAnalyzeRequest(request)
+      ? safeAdaptOnChainRequest(request.body)
+      : request.body;
+    const parsed = telegraphTransportRequestEnvelopeSchema.safeParse(candidate);
     if (!parsed.success) {
       return reply.code(400).send(createTelegraphTransportFailure('TRANSPORT_INVALID_REQUEST', 'Transport request envelope is invalid.'));
     }
@@ -82,6 +93,10 @@ export function buildTelegraphProductionApp(
       return reply.code(status).send(createTelegraphTransportFailure(transportCode, message, requestId));
     }
   });
+
+  app.post(TELEGRAPH_ON_CHAIN_ANALYZE_ROUTE, { bodyLimit: TELEGRAPH_HTTP_BODY_LIMIT_BYTES }, async (_request, reply) =>
+    reply.code(500).send(createTelegraphTransportFailure('TRANSPORT_INTERNAL_ERROR', 'Transport request could not be completed.')),
+  );
 
   app.get('/healthz', async () => TELEGRAPH_PRODUCTION_HEALTH);
   app.get('/readyz', async (_request, reply) => {
@@ -145,7 +160,18 @@ function transportFailureStatus(code: string): 400 | 401 | 413 | 429 | 500 | 503
 }
 
 function isAnalyzeRequest(request: FastifyRequest): boolean {
-  return request.method === 'POST' && request.url.split('?', 1)[0] === '/analyze';
+  if (request.method !== 'POST') return false;
+  const path = request.url.split('?', 1)[0];
+  return path === '/analyze' || path === TELEGRAPH_ON_CHAIN_ANALYZE_ROUTE;
+}
+
+function isOnChainAnalyzeRequest(request: FastifyRequest): boolean {
+  return request.url.split('?', 1)[0] === TELEGRAPH_ON_CHAIN_ANALYZE_ROUTE;
+}
+
+function safeAdaptOnChainRequest(body: unknown): unknown {
+  try { return adaptTelegraphOnChainRequest(body); }
+  catch { return undefined; }
 }
 
 function mediaType(request: FastifyRequest): string {
