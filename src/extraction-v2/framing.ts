@@ -20,12 +20,12 @@ const NEGATIONS: ReadonlyArray<{ type: NegationMarkerType; pattern: RegExp }> = 
   { type: 'do_not', pattern: /\b(?:do not|don't)\b/gi }, { type: 'cannot', pattern: /\b(?:cannot|can't)\b/gi },
   { type: 'should_not', pattern: /\b(?:should not|shouldn't)\b/gi }, { type: 'must_not', pattern: /\bmust not\b/gi },
   { type: 'will_not', pattern: /\b(?:will not|won't)\b/gi }, { type: 'never', pattern: /\bnever\b/gi },
-  { type: 'without', pattern: /\bwithout\b/gi }, { type: 'avoid', pattern: /\bavoid\b/gi },
+  { type: 'without', pattern: /\bwithout\b/gi }, { type: 'avoid', pattern: /\bavoid\s+(?:sharing|giving|sending|entering|connecting|paying|transferring|disclosing|revealing|submitting|using)\b/gi },
   { type: 'refuse', pattern: /\brefus(?:e|ed|es|ing)\b/gi }, { type: 'prohibited', pattern: /\bprohibited\b/gi },
   { type: 'forbidden', pattern: /\bforbidden\b/gi }, { type: 'not', pattern: /\bnot\b/gi }, { type: 'no', pattern: /\bno\b/gi },
 ];
 const WARNING = /\b(?:beware of|scammers? may ask|never share|never give|do not send|don't send|we will never ask|will never ask|avoid giving|report anyone asking|legitimate support will not request|should never send|refuse)\b/i;
-const EDUCATIONAL = /\b(?:for example|example(?: of a scam| scam message)?|this tutorial demonstrates|documentation example|training example|security training|educational purposes|sample message)\b/i;
+const EDUCATIONAL = /\b(?:for example|example(?: of a scam| scam message| phishing message)?|phishing example|this tutorial demonstrates|documentation example|training example|security (?:training|lesson)|educational purposes|sample message|historical fraud|(?:(?:the )?(?:news report|article|researcher|analyst|report))\s+(?:reports?|describes?|documents?|explains?|discusses?)\b[\s\S]{0,80}\b(?:scammers?|fraud|phishing|credential theft|attackers?|criminals?))\b/i;
 const FICTIONAL = /\b(?:imagine (?:that )?a scammer says|fictional example|fictional support agent|hypothetical (?:example|scenario|attacker)|suppose someone asks|in this story|if this were a scam)\b/i;
 const FORWARDED = /\b(?:i (?:just )?received this(?: message)?|forwarded message|support sent me|they (?:sent|messaged) me|this is what (?:the )?recruiter wrote|this (?:came|is) from support)\b/i;
 const ATTRIBUTION = /\b([A-Za-z][A-Za-z0-9 _-]{0,32}?)\s+(?:said|wrote|messaged|told me|sent me)\s*[:,]?\s*$/i;
@@ -42,9 +42,18 @@ const nodeId = (segmentId: string): string => `node:${segmentId}`;
 const containingSentence = (segments: readonly StructuralSegment[], start: number, end: number, field: string): StructuralSegment | undefined => segments.find((segment) => segment.field === field && segment.kind === 'sentence' && segment.originalStart <= start && segment.originalEnd >= end);
 const localTargets = (segments: readonly StructuralSegment[], cue: StructuralSegment): StructuralSegment[] => {
   const same = segments.filter((segment) => segment.field === cue.field && (segment.kind === 'quoted_region' || segment.kind === 'markdown_blockquote') && segment.originalStart >= cue.originalStart && segment.originalStart <= cue.originalEnd + 4);
-  if (same.length) return same;
+  if (same.length) return [...new Map(same.flatMap((segment) => [segment, ...(segment.quotationDepth > 1 ? [containingSentence(segments, segment.originalStart, segment.originalEnd, segment.field)] : [])]).filter((segment): segment is StructuralSegment => segment !== undefined).map((segment) => [segment.id, segment])).values()];
   const next = segments.filter((segment) => segment.field === cue.field && (segment.kind === 'quoted_region' || segment.kind === 'markdown_blockquote') && segment.originalStart >= cue.originalEnd && segment.originalStart - cue.originalEnd <= 8);
-  return next.length ? [next[0] as StructuralSegment] : [cue];
+  if (next.length) {
+    const target = next[0] as StructuralSegment;
+    const sentence = target.quotationDepth > 1 ? containingSentence(segments, target.originalStart, target.originalEnd, target.field) : undefined;
+    return sentence ? [target, sentence] : [target];
+  }
+  if (/[:：]\s*$/u.test(cue.originalText.trim())) {
+    const following = segments.filter((segment) => segment.field === cue.field && segment.kind === 'sentence' && segment.originalStart >= cue.originalEnd && segment.originalStart - cue.originalEnd <= 240).slice(0, 3);
+    if (following.length) return following;
+  }
+  return [cue];
 };
 
 export function buildStructuralFramingGraph(segments: readonly StructuralSegment[]): FramingGraph {
