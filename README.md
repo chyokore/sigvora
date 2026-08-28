@@ -103,13 +103,11 @@ Sigvora declares the single `FRAUD_DETECTION` intent.
 - Telegraph can normalize miner-specific output schemas; Sigvora exposes the stable `label`, `confidence`, and `reason` fields for signal mapping.
 - Direct on-chain output mapping projects `label`, `reason`, and `confidence × 10000` into Telegraph's `OnChainData` fields.
 
-The repository configuration describes compatibility only. Sigvora has not been registered as a Telegraph miner, and this repository does not perform wallet, payment, registration, or contract operations.
-
-The manifest currently uses candidate miner ID `9071` and slug `sigvora`. Their uniqueness must be confirmed through Telegraph's registration process before the configuration is treated as registrable identity state.
+Sigvora is registered on Telegraph for the `FRAUD_DETECTION` intent with registration ID `251` and slug `sigvora`. This repository does not perform wallet, payment, registration, or contract operations.
 
 ## Deployment status
 
-The canonical `/analyze` route has been validated on controlled Render staging. The newly committed `/analyze/on-chain` route still requires deployment and external revalidation, so this README does not claim that route is currently live at the staging hostname.
+The canonical `/analyze` and Telegraph-compatible `/analyze/on-chain` routes are live on the configured Render staging deployment.
 
 ## Security boundaries
 
@@ -130,7 +128,7 @@ Secrets, seed phrases, private keys, authentication credentials, and unnecessari
 
 - Submitted URLs are analyzed as supplied text; Sigvora does not fetch them.
 - Sigvora does not inspect wallets, transactions, smart contracts, or blockchain state.
-- Telegraph-compatible on-chain request transport is implemented, but direct contract execution and registration are separate future integration steps.
+- Telegraph-compatible on-chain request transport is implemented, but direct contract execution remains outside this repository.
 - An uncertain or sparse submission may intentionally return `insufficient_evidence`.
 - The current staging service uses Render Free and may experience cold starts; it is not presented as a production availability guarantee.
 - Fraud analysis is decision support, not financial, legal, or law-enforcement advice.
@@ -168,4 +166,4 @@ The repository includes focused offline tests for transport contracts, authentic
 
 ## Project context
 
-Sigvora is being prepared for Telegraph's miner ecosystem as a focused `FRAUD_DETECTION` capability. Its design prioritizes credible uncertainty, narrow public contracts, and explicit operational boundaries over unsupported feature claims.
+Sigvora is registered in Telegraph's miner ecosystem as a focused `FRAUD_DETECTION` capability. Its design prioritizes credible uncertainty, narrow public contracts, and explicit operational boundaries over unsupported feature claims.
