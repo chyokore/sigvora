@@ -206,8 +206,9 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
       const action = sentence?.normalizedText.match(/\b(?:visit|open|click|follow|enter|type|paste|submit|send)\b/i);
       const url = segment.url;
       if (!sentence || !url || !action || action.index === undefined) continue;
-      const start = sentence.normalizedStart + action.index;
-      emit(source, 'url_destination', start, segment.normalizedEnd, action[0].toLowerCase(), url.raw, { mechanism: 'url' });
+      const actionStart = sentence.normalizedStart + action.index;
+      const actionEnd = actionStart + action[0].length;
+      emit(source, 'url_destination', Math.min(actionStart, segment.normalizedStart), Math.max(actionEnd, segment.normalizedEnd), action[0].toLowerCase(), url.raw, { mechanism: 'url' });
     }
 
     for (const match of text.matchAll(PREREQUISITE)) {
