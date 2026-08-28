@@ -10,23 +10,24 @@ export interface DeterministicEventExtractionResult {
   relationships: ExtractedRelationship[];
 }
 
-const CREDENTIAL = /\b(seed phrase|recovery phrase|mnemonic phrase|private key|password|passcode|pin|otp|one[- ]time password|authentication code|verification code|recovery code|authentication token|session token|session secret|api key)\b/gi;
-const CREDENTIAL_ACTION = /\b(request|requests|requested|ask|asks|asked|send|share|enter|reveal|provide|disclose|upload|type|paste)\b/gi;
+const CREDENTIAL = /\b(seed phrase|recovery (?:phrase|words)|mnemonic phrase|private key|password|passcode|pin|otp|one[- ]time password|authentication code|verification code|recovery code|authentication token|session token|session secret|api key)\b/gi;
+const CREDENTIAL_ACTION = /\b(request|requests|requested|require|requires|required|ask|asks|asked|send|share|enter|reveal|provide|submit|confirm|disclose|give|upload|input|type|typing|paste)\b/gi;
+const CREDENTIAL_BEFORE_ACTION = /\b(seed phrase|recovery (?:phrase|words)|mnemonic phrase|private key|password|passcode|pin|otp|one[- ]time password|authentication code|verification code|recovery code|authentication token|session token|session secret|api key)\b.{0,24}\b(?:is|are)\s+(required|needed|requested)\b/gi;
 const PAYMENT_ACTION = /\b(pay|send|transfer|deposit|wire|remit|purchase|buy)\b/gi;
 const PAYMENT_RECIPIENT_ONLY = /\b(pay|send|wire|transfer)\s+(?:a |the )?(recruiter|vendor|employer|company|agent)\b/gi;
 const PAYMENT_OBJECT = /(?:\$\s?\d+(?:,\d{3})*(?:\.\d+)?|\b\d+(?:\.\d+)?\s?(?:eth|btc|bitcoin|usdt|usd|dollars?|crypto)\b|\b(?:(?:processing|clearance|activation|release|handling|unlock|verification|onboarding|licensing|visa|shipping) (?:fee|charge)|money|funds?|fee|tax|deposit|invoice amount|payment|bitcoin|btc|eth|crypto|gift cards?|prepaid voucher|voucher|money order|laptop|equipment)\b|0x[a-fA-F0-9]{6,})/i;
 // Decimal punctuation may be segmented as a sentence boundary upstream. Keep this
 // deliberately narrow source-level fallback rather than broadening all payments.
 const DECIMAL_CRYPTO_TRANSFER = /\b(send|transfer|deposit|pay)\s+(\d+\.\d+\s?(?:eth|btc|bitcoin|usdt|usd))\b/gi;
-const RETURN = /\b(?:guaranteed?\s+(?:(?:\d+(?:\.\d+)?%\s+)?(?:return|profit|doubling))|risk[- ]free\s+profit|double your (?:money|investment|crypto)(?: in \d+ (?:hours?|days?))?|fixed \d+(?:\.\d+)?% return)\b/gi;
+const RETURN = /\b(?:guarantee(?:s|d)?\s+(?:an?\s+)?(?:(?:\d+(?:\.\d+)?%\s+)?(?:return|profit|doubling))|(?:return|profit)\s+is\s+guaranteed|risk[- ]free\s+profit|double your (?:money|investment|crypto)(?: in \d+ (?:hours?|days?))?|fixed \d+(?:\.\d+)?% return)\b/gi;
 const ROLE = /\b(?:i am from|i'm from|this is|i am|i'm|i'm contacting you from|this is support from)\s+([A-Za-z0-9][A-Za-z0-9 ._-]{0,55}?(?:support|bank|recruiter|employer|representative|agent|exchange|wallet provider|government agency|tax authority|police|law enforcement|executive|ceo|vendor|payment processor))\b|\b((?:microsoft|binance|wallet|bank|acme exchange|customer) support|ceo) here\b/gi;
 const REMOTE = /\b(install|give|grant|allow|start|connect|share)\b.{0,35}\b(anydesk|teamviewer|remote desktop|remote access|remote control|screen control|screen sharing|remote support session)\b/gi;
 const WALLET = /\b(approve|sign|grant|revoke)\b.{0,35}?\b(token spending|approval transaction|unlimited spending|allowance|transaction|message|wallet authorization|wallet approval|approval)\b/gi;
 const PREREQUISITE = /\b(pay|send|transfer|deposit|purchase|buy|complete)\b([\s\S]{0,65}?)\b(?:before|to)\s+(receiv(?:e|ing)|start(?:ing)?|unlock|withdraw(?:ing)?|claim|reserve|secure|activate)\b([\s\S]{0,45}?)(?=[.!?;]|$)/gi;
-const BENEFIT = /\b(?:you (?:won|received)|your|an?|the)\s+(?:(?:\$\s?\d+(?:,\d{3})*\s+)?(?:prize|giveaway|grant|inheritance|refund|compensation|recovery|reward|bonus|withdrawal|payout))\b(?:\s+(?:is|has been)\s+(?:ready|pending|available|released))?/gi;
+const BENEFIT = /\b(?:you (?:won|received)|your|an?|the)\s+(?:(?:\$\s?\d+(?:,\d{3})*\s+)?(?:prize|giveaway|airdrop(?: reward)?|grant|inheritance|refund|compensation|recovery|reward|bonus|withdrawal|payout))\b(?:\s+(?:is|has been)\s+(?:ready|pending|available|released))?/gi;
 const EMPLOYMENT = /\b(?:job offer|position offered|role available|employment (?:starts|activation|reservation)|onboarding|training requirement|equipment requirement|background check|licensing requirement|certification requirement|relocation requirement|visa processing|receive (?:the )?contract|start(?:ing)? the job)\b/gi;
 const CONTROL = /\b(?:our company vendor|recruiter-controlled vendor|employer-approved seller|purchase directly from us|send payment to (?:the )?recruiter|company-affiliated training provider|employer reimburses|any retailer may be used|independent provider|vendor is optional|certification is independently administered)\b/gi;
-const PRESSURE = /\b(?:invest now|act today|limited slots|offer expires|deposit immediately|don't miss out|do not miss out|final chance|join before closing|fund(?:ing)? (?:now|immediately|today))\b/gi;
+const PRESSURE = /\b(?:invest now|act today|limited slots|offer expires|deposit immediately|(?:pay|send|transfer|wire|remit)\s+(?:money|funds?|payment|crypto|bitcoin|btc|eth|usdt|usd|\$\s?\d+(?:\.\d+)?)\s+immediately|don't miss out|do not miss out|final chance|join before closing|fund(?:ing)? (?:now|immediately|today))\b/gi;
 const SECRECY = /\b(?:don't tell anyone|do not tell anyone|keep this confidential|do not contact the bank|ignore warnings|don't verify this elsewhere|do not verify this elsewhere|bypass verification|don't speak to your family|do not speak to your family|do not call official support|keep this transaction secret)\b/gi;
 const AFFIRMATIVE_CONTEXT = /\b(?:use only the official website|contact support through the official app|verify the domain manually|payments are never requested over chat|staff will never ask for your password|employers do not charge applicants|applicants are never charged|no upfront payment is required|there is no fee to receive the prize|refunds do not require payment|we will never ask for your seed phrase|support will (?:not|never) ask for (?:your )?(?:password|otp)|use any retailer|costs are reimbursed|certification is independently administered)\b/gi;
 const STANDARD_PROCESS = /\b(?:refunds? (?:are )?return(?:ed)? to the original payment method|refund to (?:the )?(?:card|bank|original payment method)|employer reimbursement|employer reimburses equipment|verified kyc process|documented licensing requirement|independent certification|official support ticket process|employee chooses (?:the )?retailer|ordinary invoice payment to (?:an? )?established account)\b/gi;
@@ -157,6 +158,12 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
           emit(source, 'credential', start, end, actionMatch[0].toLowerCase(), credential[0].toLowerCase(), { ...(recipient ? { recipient } : {}) });
         }
       }
+      for (const match of local.matchAll(CREDENTIAL_BEFORE_ACTION)) {
+        if (match.index === undefined) continue;
+        const start = offset + match.index;
+        if (events.some((event) => event.source.field === source.field && event.primitiveType === 'credential' && event.source.normalizedStart <= start && event.source.normalizedEnd >= start + match[0].length)) continue;
+        emit(source, 'credential', start, start + match[0].length, match[2]?.toLowerCase() ?? 'required', match[1]?.toLowerCase() ?? 'credential');
+      }
 
       const paymentActions = [...local.matchAll(PAYMENT_ACTION)];
       for (const actionMatch of paymentActions) {
@@ -189,7 +196,7 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
       emit(source, 'remote_access', match.index, match.index + match[0].length, match[1]?.toLowerCase() ?? 'allow', mechanism ?? 'remote access', { ...(mechanism ? { mechanism } : {}) });
     }
     for (const match of text.matchAll(BENEFIT)) if (match.index !== undefined) {
-      const target = match[0].match(/\b(prize|giveaway|grant|inheritance|refund|compensation|recovery|reward|bonus|withdrawal|payout)\b/i)?.[1]?.toLowerCase() ?? match[0].toLowerCase();
+      const target = match[0].match(/\b(prize|giveaway|airdrop|grant|inheritance|refund|compensation|recovery|reward|bonus|withdrawal|payout)\b/i)?.[1]?.toLowerCase() ?? match[0].toLowerCase();
       emit(source, 'benefit', match.index, match.index + match[0].length, 'represent_benefit', target, { representedBenefit: target });
     }
     for (const match of text.matchAll(EMPLOYMENT)) if (match.index !== undefined) emit(source, 'employment', match.index, match.index + match[0].length, 'state_employment_process', match[0].toLowerCase());
@@ -203,7 +210,7 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
     for (const segment of framing.structuralSegments.filter((item) => item.field === source.field && item.kind === 'url' && item.url?.valid)) {
       const sentence = framing.structuralSegments.find((item) => item.field === source.field && item.kind === 'sentence' && item.originalStart <= segment.originalStart && item.originalEnd >= segment.originalEnd)
         ?? framing.structuralSegments.find((item) => item.field === source.field && item.kind === 'paragraph' && item.originalStart <= segment.originalStart && item.originalEnd >= segment.originalEnd);
-      const action = sentence?.normalizedText.match(/\b(?:visit|open|click|follow|enter|type|paste|submit|send)\b/i);
+      const action = sentence?.normalizedText.match(/\b(?:visit|open|click|follow|enter|input|type|paste|submit|send)\b/i);
       const url = segment.url;
       if (!sentence || !url || !action || action.index === undefined) continue;
       const actionStart = sentence.normalizedStart + action.index;
