@@ -62,6 +62,34 @@ All production analysis requests require the `X-Sigvora-Key` header. Never put t
 
 `content` and `url` are optional individually, but at least one must contain usable text. `context` is optional.
 
+- `content`: The primary message, offer, request, email text, or natural-language fraud question to assess. Include the relevant payload here whenever possible.
+- `url`: An optional HTTP(S) URL supplied as text evidence. Sigvora does not open, fetch, resolve, reputation-check, or inspect the destination.
+- `context`: Optional additional text describing provenance, circumstances, or evidence relevant to the assessment. It is independently analyzed and may affect the decision. Context alone does not satisfy request validity; usable `content` or `url` is still required.
+
+For example, a received-message assessment can keep the question and payload together:
+
+```json
+{
+  "input": {
+    "content": "I received this message. Is it phishing? 'Enter your password here to verify your account.'"
+  }
+}
+```
+
+For structured field placement, keep the primary artifact in `content` and use `context` for relevant provenance:
+
+```json
+{
+  "input": {
+    "content": "Send us your recovery phrase to restore access.",
+    "url": "https://example.invalid/support",
+    "context": "The user received this as an unsolicited support message."
+  }
+}
+```
+
+The URL is analyzed only as submitted text; no network request is made to it.
+
 ### Telegraph flat on-chain-compatible request
 
 `POST /analyze/on-chain`

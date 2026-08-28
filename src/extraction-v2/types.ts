@@ -120,8 +120,8 @@ export interface StructuralSegment {
   url?: { raw: string; scheme?: string; hostname?: string; path?: string; query?: string; fragment?: string; valid: boolean };
 }
 
-export type FramingNodeType = 'segment' | 'quoted_region' | 'speaker' | 'event' | 'negation_marker' | 'educational_context' | 'warning_context' | 'forwarding_context';
-export type FramingEdgeType = 'negates' | 'quotes' | 'attributes_to' | 'educationally_frames' | 'warns_against' | 'fictionally_frames' | 'forwards_as_real_message' | 'contains_example';
+export type FramingNodeType = 'segment' | 'quoted_region' | 'speaker' | 'event' | 'negation_marker' | 'educational_context' | 'warning_context' | 'forwarding_context' | 'assessment_request';
+export type FramingEdgeType = 'negates' | 'quotes' | 'attributes_to' | 'educationally_frames' | 'warns_against' | 'fictionally_frames' | 'forwards_as_real_message' | 'assesses_payload' | 'contains_example';
 export interface FramingNode { id: string; type: FramingNodeType; segmentId?: string; label?: string }
 export interface FramingEdge { id: string; type: FramingEdgeType; fromNodeId: string; toNodeId: string; mechanicallyObserved: boolean; provenanceSegmentIds?: string[] }
 export interface FramingGraph { nodes: FramingNode[]; edges: FramingEdge[] }
@@ -148,8 +148,8 @@ export interface PolarityFinding {
   certainty: 'certain' | 'uncertain';
 }
 export interface SpeakerFinding { quoteSegmentId: string; speaker: string; attributionSegmentId: string; originalStart: number; originalEnd: number; certainty: 'certain' | 'uncertain' }
-export interface ModalityFinding { segmentId: string; type: 'conditional' | 'hypothetical' | 'recommendation' | 'prohibition' | 'reported'; cueText: string; originalStart: number; originalEnd: number; certainty: 'certain' | 'uncertain' }
-export interface FramingContextFinding { id: string; kind: 'warning' | 'educational' | 'fictional' | 'forwarded'; cueSegmentId: string; targetSegmentIds: string[]; originalStart: number; originalEnd: number; certainty: 'certain' | 'uncertain' }
+export interface ModalityFinding { segmentId: string; type: 'conditional' | 'hypothetical' | 'recommendation' | 'prohibition' | 'reported' | 'assessment_request' | 'safety_inquiry'; cueText: string; originalStart: number; originalEnd: number; certainty: 'certain' | 'uncertain' }
+export interface FramingContextFinding { id: string; kind: 'warning' | 'educational' | 'fictional' | 'forwarded' | 'assessment'; cueSegmentId: string; targetSegmentIds: string[]; originalStart: number; originalEnd: number; certainty: 'certain' | 'uncertain' }
 export interface DeterministicFramingResult {
   structuralSegments: StructuralSegment[];
   framingGraph: FramingGraph;
@@ -161,6 +161,7 @@ export interface DeterministicFramingResult {
   educationalFindings: FramingContextFinding[];
   fictionalFindings: FramingContextFinding[];
   forwardedMessageFindings: FramingContextFinding[];
+  assessmentFindings: FramingContextFinding[];
   framingUncertainties: ExtractorUncertainty[];
   observability: ExtractionObservability;
 }

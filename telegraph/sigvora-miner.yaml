@@ -4,7 +4,7 @@ protocol: generic
 id: 251
 slug: sigvora
 name: Sigvora Fraud Intelligence
-description: Evidence-aware fraud intelligence for agents and dApps, with deterministic confidence and explicit insufficient-evidence handling.
+description: Deterministic fraud, scam, and phishing detection for submitted messages and context, including credential/recovery requests, investment scams, and payment pressure, with evidence-aware decisions and explicit uncertainty.
 base_url: https://sigvora-staging.onrender.com
 
 auth:

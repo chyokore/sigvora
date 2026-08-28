@@ -25,9 +25,11 @@ const NEGATIONS: ReadonlyArray<{ type: NegationMarkerType; pattern: RegExp }> = 
   { type: 'forbidden', pattern: /\bforbidden\b/gi }, { type: 'not', pattern: /\bnot\b/gi }, { type: 'no', pattern: /\bno\b/gi },
 ];
 const WARNING = /\b(?:beware of|scammers? may ask|never share|never give|do not send|don't send|we will never ask|will never ask|avoid giving|report anyone asking|legitimate support will not request|should never send|refuse)\b/i;
-const EDUCATIONAL = /\b(?:for example|example(?: of a scam| scam message| phishing message)?|phishing example|this tutorial demonstrates|documentation example|training example|security (?:training|lesson)|educational purposes|sample message|historical fraud|(?:(?:the )?(?:news report|article|researcher|analyst|report))\s+(?:reports?|describes?|documents?|explains?|discusses?)\b[\s\S]{0,80}\b(?:scammers?|fraud|phishing|credential theft|attackers?|criminals?))\b/i;
+const EDUCATIONAL = /\b(?:for example|for training|example(?: of a scam| scam message| phishing message)?|phishing example|this tutorial demonstrates|documentation example|training example|security (?:training|lesson)|educational purposes|sample message|historical fraud|(?:(?:the )?(?:news report|article|researcher|analyst|report))\s+(?:reports?|describes?|documents?|explains?|discusses?)\b[\s\S]{0,80}\b(?:scammers?|fraud|phishing|credential theft|attackers?|criminals?))\b/i;
 const FICTIONAL = /\b(?:imagine (?:that )?a scammer says|fictional example|fictional support agent|hypothetical (?:example|scenario|attacker)|suppose someone asks|in this story|if this were a scam)\b/i;
-const FORWARDED = /\b(?:i (?:just )?received this(?: message)?|forwarded message|support sent me|they (?:sent|messaged) me|this is what (?:the )?recruiter wrote|this (?:came|is) from support)\b/i;
+const FORWARDED = /\b(?:i (?:just )?(?:received|got) this(?: message|email)?|i was sent|forwarded message|support sent me|they (?:sent|messaged) me|this is what (?:the )?recruiter wrote|this (?:came|is) from support|this (?:message|email) says)\b/i;
+const ASSESSMENT_REQUEST = /\b(?:can you check this (?:message|email)|is (?:this|it) (?:phishing|a scam|legitimate)|does this look suspicious)\b/i;
+const SAFETY_INQUIRY = /\b(?:is it safe to|should i|can i safely|would it be safe to)\b/i;
 const ATTRIBUTION = /\b([A-Za-z][A-Za-z0-9 _-]{0,32}?)\s+(?:said|wrote|messaged|told me|sent me)\s*[:,]?\s*$/i;
 const DOUBLE_NEGATION = /\b(?:never|not|nobody|don't|doesn't|didn't|can't|cannot)\b[\s\S]{0,80}\b(?:not|never|can't|cannot|refuse|without)\b/i;
 const MODALITIES: ReadonlyArray<{ type: ModalityFinding['type']; pattern: RegExp }> = [
@@ -36,6 +38,8 @@ const MODALITIES: ReadonlyArray<{ type: ModalityFinding['type']; pattern: RegExp
   { type: 'recommendation', pattern: /\b(?:should|ought to|recommend(?:ed)?)\b/i },
   { type: 'prohibition', pattern: /\b(?:do not|don't|never|must not|prohibited|forbidden|avoid)\b/i },
   { type: 'reported', pattern: /\b(?:said|wrote|told me|sent me|messaged|received this|forwarded message)\b/i },
+  { type: 'assessment_request', pattern: ASSESSMENT_REQUEST },
+  { type: 'safety_inquiry', pattern: SAFETY_INQUIRY },
 ];
 
 const nodeId = (segmentId: string): string => `node:${segmentId}`;
@@ -54,6 +58,13 @@ const localTargets = (segments: readonly StructuralSegment[], cue: StructuralSeg
     if (following.length) return following;
   }
   return [cue];
+};
+const assessmentTargets = (segments: readonly StructuralSegment[], cue: StructuralSegment): StructuralSegment[] => {
+  const candidates = segments.filter((segment) => segment.field === cue.field
+    && (segment.kind === 'quoted_region' || segment.kind === 'markdown_blockquote')
+    && Math.min(Math.abs(segment.originalStart - cue.originalEnd), Math.abs(cue.originalStart - segment.originalEnd)) <= 240);
+  const target = candidates.sort((left, right) => Math.abs(left.originalStart - cue.originalEnd) - Math.abs(right.originalStart - cue.originalEnd))[0];
+  return target ? [target] : [];
 };
 
 export function buildStructuralFramingGraph(segments: readonly StructuralSegment[]): FramingGraph {
@@ -115,17 +126,22 @@ export function analyzeDeterministicFraming(input: ExtractionSourceInput): Deter
     } else polarityFindings.push({ segmentId: sentence.id, polarity: 'affirmed', negationMarkerIds: [], scopeOriginalStart: sentence.originalStart, scopeOriginalEnd: sentence.originalEnd, certainty: 'certain' });
   }
 
-  const contextCandidates = sentences.filter((segment) => WARNING.test(segment.originalText) || EDUCATIONAL.test(segment.originalText) || FICTIONAL.test(segment.originalText) || FORWARDED.test(segment.originalText));
+  const contextCandidates = sentences.filter((segment) => WARNING.test(segment.originalText) || EDUCATIONAL.test(segment.originalText) || FICTIONAL.test(segment.originalText) || FORWARDED.test(segment.originalText) || ASSESSMENT_REQUEST.test(segment.originalText));
   const warningFindings: FramingContextFinding[] = [];
   const educationalFindings: FramingContextFinding[] = [];
   const fictionalFindings: FramingContextFinding[] = [];
   const forwardedMessageFindings: FramingContextFinding[] = [];
+  const assessmentFindings: FramingContextFinding[] = [];
   for (const cue of contextCandidates) {
     const targets = localTargets(structuralSegments, cue);
     if (WARNING.test(cue.originalText)) warningFindings.push(addContext('warning', cue, targets, warningFindings.length));
     if (EDUCATIONAL.test(cue.originalText)) educationalFindings.push(addContext('educational', cue, targets, educationalFindings.length));
     if (FICTIONAL.test(cue.originalText)) fictionalFindings.push(addContext('fictional', cue, targets, fictionalFindings.length));
     if (FORWARDED.test(cue.originalText)) forwardedMessageFindings.push(addContext('forwarded', cue, targets, forwardedMessageFindings.length));
+    if (ASSESSMENT_REQUEST.test(cue.originalText)) {
+      const assessed = assessmentTargets(structuralSegments, cue);
+      if (assessed.length) assessmentFindings.push(addContext('assessment', cue, assessed, assessmentFindings.length));
+    }
     const cueKinds = [WARNING.test(cue.originalText) ? 'warning' : null, EDUCATIONAL.test(cue.originalText) ? 'educational' : null, FICTIONAL.test(cue.originalText) ? 'fictional' : null, FORWARDED.test(cue.originalText) ? 'forwarded' : null].filter(Boolean);
     if (cueKinds.includes('forwarded') && (cueKinds.includes('educational') || cueKinds.includes('fictional'))) framingUncertainties.push({ type: 'framing_scope', segmentIds: [cue.id, ...targets.map((target) => target.id)], materiality: 'high', reasonCode: 'CONFLICTING_FORWARDING_AND_EXAMPLE_CUES' });
   }
@@ -154,7 +170,7 @@ export function analyzeDeterministicFraming(input: ExtractionSourceInput): Deter
     speakerFindings.push({ quoteSegmentId: quote.id, speaker, attributionSegmentId: attributionSegment.id, originalStart: attributionStart, originalEnd: quote.originalStart, certainty: 'certain' });
   }
 
-  const contextTargetIds = new Set([...warningFindings, ...educationalFindings, ...fictionalFindings, ...forwardedMessageFindings].flatMap((finding) => finding.targetSegmentIds));
+  const contextTargetIds = new Set([...warningFindings, ...educationalFindings, ...fictionalFindings, ...forwardedMessageFindings, ...assessmentFindings].flatMap((finding) => finding.targetSegmentIds));
   const attributedQuoteIds = new Set(speakerFindings.map((finding) => finding.quoteSegmentId));
   for (const quote of quotes) if (!contextTargetIds.has(quote.id) && !attributedQuoteIds.has(quote.id) && quote.quotationDepth <= 1) {
     framingUncertainties.push({ type: 'framing_scope', segmentIds: [quote.id], materiality: 'medium', reasonCode: 'QUOTED_CONTENT_INTERPRETATION_UNRESOLVED' });
@@ -162,6 +178,11 @@ export function analyzeDeterministicFraming(input: ExtractionSourceInput): Deter
 
   const contextGroups: Array<[FramingContextFinding[], FramingEdge['type']]> = [[warningFindings, 'warns_against'], [educationalFindings, 'educationally_frames'], [fictionalFindings, 'fictionally_frames'], [forwardedMessageFindings, 'forwards_as_real_message']];
   for (const [findings, edgeType] of contextGroups) for (const finding of findings) for (const targetId of finding.targetSegmentIds) graph.edges.push({ id: `edge:${edgeType}:${graph.edges.length}`, type: edgeType, fromNodeId: nodeId(finding.cueSegmentId), toNodeId: nodeId(targetId), mechanicallyObserved: true, provenanceSegmentIds: [finding.cueSegmentId, targetId] });
+  for (const finding of assessmentFindings) {
+    const assessmentNodeId = `node:assessment:${graph.nodes.filter((node) => node.type === 'assessment_request').length}`;
+    graph.nodes.push({ id: assessmentNodeId, type: 'assessment_request', segmentId: finding.cueSegmentId, label: 'assessment_request' });
+    for (const targetId of finding.targetSegmentIds) graph.edges.push({ id: `edge:assesses_payload:${graph.edges.length}`, type: 'assesses_payload', fromNodeId: assessmentNodeId, toNodeId: nodeId(targetId), mechanicallyObserved: true, provenanceSegmentIds: [finding.cueSegmentId, targetId] });
+  }
   for (const finding of speakerFindings) {
     const speakerNodeId = `node:speaker:${graph.nodes.filter((node) => node.type === 'speaker').length}`;
     graph.nodes.push({ id: speakerNodeId, type: 'speaker', label: finding.speaker });
@@ -175,7 +196,7 @@ export function analyzeDeterministicFraming(input: ExtractionSourceInput): Deter
   const unresolvedSegmentIds = [...new Set(framingUncertainties.flatMap((item) => item.segmentIds))];
   return {
     structuralSegments, framingGraph: graph, polarityFindings, negationMarkers, speakerFindings, modalityFindings,
-    warningFindings, educationalFindings, fictionalFindings, forwardedMessageFindings, framingUncertainties,
+    warningFindings, educationalFindings, fictionalFindings, forwardedMessageFindings, assessmentFindings, framingUncertainties,
     observability: {
       extractionCoverage: framingUncertainties.length ? 'partial' : 'complete', parsingConfidence: framingUncertainties.length ? 0.6 : 1,
       unresolvedSpanCount: unresolvedSegmentIds.length, unresolvedSegmentIds, semanticExtractionAttempted: false, semanticExtractionOutcome: 'not_needed',

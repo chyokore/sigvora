@@ -61,6 +61,6 @@ export const structuralSegmentSchema = z.object({
   if (value.originalEnd < value.originalStart || value.normalizedEnd < value.normalizedStart) context.addIssue({ code: 'custom', message: 'segment spans must be ordered' });
 });
 
-const framingNodeSchema = z.object({ id, type: z.enum(['segment', 'quoted_region', 'speaker', 'event', 'negation_marker', 'educational_context', 'warning_context', 'forwarding_context']), segmentId: id.optional(), label: bounded.optional() }).strict();
-const framingEdgeSchema = z.object({ id, type: z.enum(['negates', 'quotes', 'attributes_to', 'educationally_frames', 'warns_against', 'fictionally_frames', 'forwards_as_real_message', 'contains_example']), fromNodeId: id, toNodeId: id, mechanicallyObserved: z.boolean(), provenanceSegmentIds: z.array(id).max(100).optional() }).strict();
+const framingNodeSchema = z.object({ id, type: z.enum(['segment', 'quoted_region', 'speaker', 'event', 'negation_marker', 'educational_context', 'warning_context', 'forwarding_context', 'assessment_request']), segmentId: id.optional(), label: bounded.optional() }).strict();
+const framingEdgeSchema = z.object({ id, type: z.enum(['negates', 'quotes', 'attributes_to', 'educationally_frames', 'warns_against', 'fictionally_frames', 'forwards_as_real_message', 'assesses_payload', 'contains_example']), fromNodeId: id, toNodeId: id, mechanicallyObserved: z.boolean(), provenanceSegmentIds: z.array(id).max(100).optional() }).strict();
 export const framingGraphSchema = z.object({ nodes: z.array(framingNodeSchema).max(10_000), edges: z.array(framingEdgeSchema).max(20_000) }).strict();

@@ -30,8 +30,10 @@ const CONTROL = /\b(?:our company vendor|recruiter-controlled vendor|employer-ap
 const PRESSURE = /\b(?:invest now|act today|limited slots|offer expires|deposit immediately|(?:pay|send|transfer|wire|remit)\s+(?:money|funds?|payment|crypto|bitcoin|btc|eth|usdt|usd|\$\s?\d+(?:\.\d+)?)\s+immediately|don't miss out|do not miss out|final chance|join before closing|fund(?:ing)? (?:now|immediately|today))\b/gi;
 const SECRECY = /\b(?:don't tell anyone|do not tell anyone|keep this confidential|do not contact the bank|ignore warnings|don't verify this elsewhere|do not verify this elsewhere|bypass verification|don't speak to your family|do not speak to your family|do not call official support|keep this transaction secret)\b/gi;
 const AFFIRMATIVE_CONTEXT = /\b(?:use only the official website|contact support through the official app|verify the domain manually|payments are never requested over chat|staff will never ask for your password|employers do not charge applicants|applicants are never charged|no upfront payment is required|there is no fee to receive the prize|refunds do not require payment|we will never ask for your seed phrase|support will (?:not|never) ask for (?:your )?(?:password|otp)|use any retailer|costs are reimbursed|certification is independently administered)\b/gi;
-const STANDARD_PROCESS = /\b(?:refunds? (?:are )?return(?:ed)? to the original payment method|refund to (?:the )?(?:card|bank|original payment method)|employer reimbursement|employer reimburses equipment|verified kyc process|documented licensing requirement|independent certification|official support ticket process|employee chooses (?:the )?retailer|ordinary invoice payment to (?:an? )?established account)\b/gi;
-const EDUCATIONAL_CONTEXT = /\b(?:educational example|example scam message|for training purposes|hypothetical example)\b/gi;
+const STANDARD_PROCESS = /\b(?:refunds? (?:are )?return(?:ed)? to the original payment method|refund to (?:the )?(?:card|bank|original payment method)|employer reimbursement|employer reimburses equipment|verified kyc process|documented licensing requirement|independent certification|official support ticket process|employee chooses (?:the )?retailer|ordinary invoice payment to (?:an? )?established account|finance team will pay the ordinary invoice after approval)\b/gi;
+const EDUCATIONAL_CONTEXT = /\b(?:educational example|example scam message|for training(?: purposes)?|hypothetical example)\b/gi;
+const STANDARD_LOGIN_PROCESS = /\b(?:(?:use|open|navigate to) (?:the )?(?:official (?:company|service) )?(?:account settings page|login page|website|site)[\s\S]{0,80}(?:sign in|enter your password)[\s\S]{0,60}(?:standard (?:sign-in|login) (?:form|flow))|open (?:the )?account settings from the app[\s\S]{0,80}sign in through (?:the )?standard login flow|navigate directly to (?:the )?service's official website rather than following links sent in messages)\b/gi;
+const STANDARD_LOGIN_DISQUALIFIER = /\b(?:(?:this|these)\s+(?:official\s+|secure\s+|verified\s+|trusted\s+|legitimate\s+)*(?:link|portal)|(?:recovery|seed) phrase|private key|send|share|provide|submit\s+(?:your\s+)?(?:otp|one[- ]time password)|support portal|immediately|right now|account suspension|avoid suspension|payment|funds?)\b/i;
 const CONTROL_RELATION = /\b((?:our )?company|employer|recruiter)[- ](controlled|owned)\s+([a-z][a-z -]{0,35}?(?:vendor|provider|store|seller))\b/gi;
 const REIMBURSEMENT_RELATION = /\b([a-z][a-z -]{0,35}?(?:expenses?|purchase|costs?))\s+(?:are|will be|is)\s+reimbursed by\s+(the company|the employer|company|employer)\b/gi;
 const OPTIONAL_RELATION = /\b(vendor|certification|training|equipment purchase)\s+is\s+optional\s+for\s+(?:the )?(job|role|employment|process)\b/gi;
@@ -65,17 +67,26 @@ function owningSegment(segments: readonly StructuralSegment[], field: string, st
 function framingFor(result: DeterministicFramingResult, segment: StructuralSegment, start: number): { framing: ExtractionFraming; references: string[]; conditional: boolean } {
   const polarities = result.polarityFindings.filter((item) => item.segmentId === segment.id || (item.scopeOriginalStart <= start && item.scopeOriginalEnd >= start));
   const polarity = polarities.find((item) => item.scopeOriginalStart <= start && item.scopeOriginalEnd >= start)?.polarity ?? (polarities.length === 1 ? polarities[0]?.polarity : undefined) ?? 'undetermined';
-  const contexts = [...result.warningFindings, ...result.educationalFindings, ...result.fictionalFindings, ...result.forwardedMessageFindings].filter((item) => item.targetSegmentIds.includes(segment.id));
+  const contexts = [...result.warningFindings, ...result.educationalFindings, ...result.fictionalFindings, ...result.forwardedMessageFindings, ...result.assessmentFindings].filter((item) => item.targetSegmentIds.includes(segment.id));
   const speaker = result.speakerFindings.find((item) => item.quoteSegmentId === segment.id)?.speaker;
   const references = [...new Set([...polarities.flatMap((item) => item.negationMarkerIds), ...contexts.map((item) => item.id), ...(speaker ? [`speaker:${speaker}`] : [])])];
   const conditional = result.modalityFindings.some((item) => item.segmentId === segment.id && (item.type === 'conditional' || item.type === 'hypothetical'));
-  return { framing: { polarity, quoted: segment.quoted, quotationDepth: segment.quotationDepth, ...(speaker ? { speaker } : {}), educational: contexts.some((item) => item.kind === 'educational'), fictional: contexts.some((item) => item.kind === 'fictional'), warning: contexts.some((item) => item.kind === 'warning'), forwardedAsEvidence: contexts.some((item) => item.kind === 'forwarded') }, references, conditional };
+  return { framing: { polarity, quoted: segment.quoted, quotationDepth: segment.quotationDepth, ...(speaker ? { speaker } : {}), educational: contexts.some((item) => item.kind === 'educational'), fictional: contexts.some((item) => item.kind === 'fictional'), warning: contexts.some((item) => item.kind === 'warning'), forwardedAsEvidence: contexts.some((item) => item.kind === 'forwarded' || item.kind === 'assessment') }, references, conditional };
 }
 
 function sensitivity(type: ExtractedEvidenceEvent['primitiveType'], target: string): ExtractedEvidenceEvent['observedSeverity'] {
   if (type === 'credential' && /seed|recovery|mnemonic|private|password|otp|token|secret|api key|pin/.test(target)) return 'high';
   if (type === 'wallet_action' || type === 'payment' || type === 'remote_access') return 'high';
   return type === 'url_destination' || type === 'role_claim' ? 'low' : 'medium';
+}
+
+function isStandardLoginProcess(text: string): boolean {
+  STANDARD_LOGIN_PROCESS.lastIndex = 0;
+  const matches = STANDARD_LOGIN_PROCESS.test(text);
+  STANDARD_LOGIN_PROCESS.lastIndex = 0;
+  if (!matches) return false;
+  const directNavigationAdvice = /navigate directly[\s\S]{0,80}rather than following links sent in messages/i.test(text);
+  return directNavigationAdvice || !STANDARD_LOGIN_DISQUALIFIER.test(text);
 }
 
 function familyFor(type: NonNullable<ExtractedEvidenceEvent['primitiveType']>, text: string): CanonicalEvidenceFamily {
@@ -144,8 +155,9 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
     for (const sentence of sentences) {
       const offset = sentence.normalizedStart;
       const local = source.normalized.slice(sentence.normalizedStart, sentence.normalizedEnd);
+      const standardLogin = isStandardLoginProcess(local);
       const actions = [...local.matchAll(CREDENTIAL_ACTION)];
-      for (const actionMatch of actions) {
+      for (const actionMatch of standardLogin ? [] : actions) {
         if (actionMatch.index === undefined) continue;
         const nextAction = actions.find((candidate) => (candidate.index ?? 0) > (actionMatch.index ?? 0));
         const windowEnd = nextAction?.index ?? local.length;
@@ -159,11 +171,13 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
         }
       }
       for (const match of local.matchAll(CREDENTIAL_BEFORE_ACTION)) {
+        if (standardLogin) continue;
         if (match.index === undefined) continue;
         const start = offset + match.index;
         if (events.some((event) => event.source.field === source.field && event.primitiveType === 'credential' && event.source.normalizedStart <= start && event.source.normalizedEnd >= start + match[0].length)) continue;
         emit(source, 'credential', start, start + match[0].length, match[2]?.toLowerCase() ?? 'required', match[1]?.toLowerCase() ?? 'credential');
       }
+      if (standardLogin) emit(source, 'standard_process', sentence.normalizedStart, sentence.normalizedEnd, 'state_process', 'standard login process', { proposedKind: 'AFFIRMATIVE_LEGITIMACY_EVIDENCE' });
 
       const paymentActions = [...local.matchAll(PAYMENT_ACTION)];
       for (const actionMatch of paymentActions) {
