@@ -28,7 +28,7 @@ const WARNING = /\b(?:beware of|scammers? may ask|never share|never give|do not 
 const EDUCATIONAL = /\b(?:for example|for training|example(?: of a scam| scam message| phishing message)?|phishing example|this tutorial demonstrates|documentation example|training example|security (?:training|lesson)|educational purposes|sample message|historical fraud|(?:(?:the )?(?:news report|article|researcher|analyst|report))\s+(?:reports?|describes?|documents?|explains?|discusses?)\b[\s\S]{0,80}\b(?:scammers?|fraud|phishing|credential theft|attackers?|criminals?))\b/i;
 const FICTIONAL = /\b(?:imagine (?:that )?a scammer says|fictional example|fictional support agent|hypothetical (?:example|scenario|attacker)|suppose someone asks|in this story|if this were a scam)\b/i;
 const FORWARDED = /\b(?:i (?:just )?(?:received|got) this(?: message|email)?|i was sent|forwarded message|support sent me|they (?:sent|messaged) me|this is what (?:the )?recruiter wrote|this (?:came|is) from support|this (?:message|email) says)\b/i;
-const ASSESSMENT_REQUEST = /\b(?:can you check this (?:message|email)|is (?:this|it) (?:phishing|a scam|legitimate)|does this look suspicious)\b/i;
+const ASSESSMENT_REQUEST = /\b(?:can you check this (?:message|email)|can i trust this (?:message|email)|check this [a-z][a-z -]{0,48} for fraud|is (?:this|it) (?:phishing|a scam|legitimate|fake support)|does this look (?:suspicious|like phishing|like a scam))\b/i;
 const SAFETY_INQUIRY = /\b(?:is it safe to|should i|can i safely|would it be safe to)\b/i;
 const ATTRIBUTION = /\b([A-Za-z][A-Za-z0-9 _-]{0,32}?)\s+(?:said|wrote|messaged|told me|sent me)\s*[:,]?\s*$/i;
 const DOUBLE_NEGATION = /\b(?:never|not|nobody|don't|doesn't|didn't|can't|cannot)\b[\s\S]{0,80}\b(?:not|never|can't|cannot|refuse|without)\b/i;
@@ -93,6 +93,7 @@ export function analyzeDeterministicFraming(input: ExtractionSourceInput): Deter
     for (const definition of NEGATIONS) {
       for (const match of sentence.normalizedText.matchAll(definition.pattern)) {
         if (match.index === undefined) continue;
+        if (definition.type === 'no' && /^no\s+downside\b/i.test(sentence.normalizedText.slice(match.index))) continue;
         const source = sources.find((candidate) => candidate.field === sentence.field);
         const normalizedStart = sentence.normalizedStart + match.index;
         const normalizedEnd = normalizedStart + match[0].length;
