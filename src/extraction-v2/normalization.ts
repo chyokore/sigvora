@@ -24,19 +24,34 @@ function originalUnits(original: string): Unit[] {
   return units;
 }
 
-function normalizedUnit(unit: Unit, lowerCase: boolean, conservativeLeetspeak: boolean): string {
+function leetspeakIndexes(original: string): Set<number> {
+  const indexes = new Set<number>();
+  const urlSpans = [...original.matchAll(/\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+/gi)].map((match) => ({ start: match.index ?? 0, end: (match.index ?? 0) + match[0].length }));
+  for (const match of original.matchAll(/[A-Za-z0-9@$]+/g)) {
+    const start = match.index ?? 0;
+    const token = match[0];
+    const end = start + token.length;
+    if (!/[A-Za-z@$]/.test(token) || !/[013457@$]/.test(token)) continue;
+    if (original[end] === '%' || urlSpans.some((span) => span.start <= start && span.end >= end)) continue;
+    for (let index = start; index < end; index += 1) indexes.add(index);
+  }
+  return indexes;
+}
+
+function normalizedUnit(unit: Unit, lowerCase: boolean, leetspeak: boolean): string {
   if (ZERO_WIDTH.test(unit.text)) return '';
   let value = unit.text.normalize('NFKC').replace(DASHES, '-').replace(SINGLE_QUOTES, "'").replace(DOUBLE_QUOTES, '"');
   if (lowerCase) value = value.toLowerCase();
-  if (conservativeLeetspeak) value = value.replace(/[013457@$]/g, (character) => LEET[character] ?? character);
+  if (leetspeak) value = value.replace(/[013457@$]/g, (character) => LEET[character] ?? character);
   return value;
 }
 
 export function createLossAwareSource(field: ExtractionSourceField, original: string, options: { lowerCase?: boolean; conservativeLeetspeak?: boolean } = {}): LossAwareSource {
   const lowerCase = options.lowerCase ?? true;
+  const leetIndexes = options.conservativeLeetspeak ?? true ? leetspeakIndexes(original) : new Set<number>();
   const pieces: Unit[] = [];
   for (const unit of originalUnits(original)) {
-    const transformed = normalizedUnit(unit, lowerCase, options.conservativeLeetspeak ?? true);
+    const transformed = normalizedUnit(unit, lowerCase, leetIndexes.has(unit.originalStart));
     if (!transformed) continue;
     pieces.push({ ...unit, text: transformed });
   }

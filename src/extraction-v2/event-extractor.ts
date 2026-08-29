@@ -1,4 +1,5 @@
 import { analyzeDeterministicFraming } from './framing.js';
+import { analyzeConcepts, type ConceptAnnotation } from './concepts.js';
 import { createExtractionSources } from './normalization.js';
 import type { ExtractionSourceInput, LossAwareSource } from './source.js';
 import type { CanonicalEvidenceFamily } from '../fusion-v2/taxonomy.js';
@@ -67,8 +68,8 @@ function owningSegment(segments: readonly StructuralSegment[], field: string, st
 }
 
 function framingFor(result: DeterministicFramingResult, segment: StructuralSegment, start: number): { framing: ExtractionFraming; references: string[]; conditional: boolean } {
-  const polarities = result.polarityFindings.filter((item) => item.segmentId === segment.id || (item.scopeOriginalStart <= start && item.scopeOriginalEnd >= start));
-  const polarity = polarities.find((item) => item.scopeOriginalStart <= start && item.scopeOriginalEnd >= start)?.polarity ?? (polarities.length === 1 ? polarities[0]?.polarity : undefined) ?? 'undetermined';
+  const polarities = result.polarityFindings.filter((item) => item.segmentId === segment.id || (item.scopeOriginalStart <= start && item.scopeOriginalEnd > start));
+  const polarity = polarities.find((item) => item.scopeOriginalStart <= start && item.scopeOriginalEnd > start)?.polarity ?? (polarities.length === 1 ? polarities[0]?.polarity : undefined) ?? 'undetermined';
   const contexts = [...result.warningFindings, ...result.educationalFindings, ...result.fictionalFindings, ...result.forwardedMessageFindings, ...result.assessmentFindings].filter((item) => item.targetSegmentIds.includes(segment.id));
   const speaker = result.speakerFindings.find((item) => item.quoteSegmentId === segment.id)?.speaker;
   const references = [...new Set([...polarities.flatMap((item) => item.negationMarkerIds), ...contexts.map((item) => item.id), ...(speaker ? [`speaker:${speaker}`] : [])])];
@@ -91,6 +92,11 @@ function isStandardLoginProcess(text: string): boolean {
   return directNavigationAdvice || !STANDARD_LOGIN_DISQUALIFIER.test(text);
 }
 
+function isWeakCredentialInquiry(text:string,actionStart:number,action:string):boolean {
+  if(!/^(?:need|needs|required?|requires?|requests?|asks?|asked)$/i.test(action))return false;
+  return /^\s+(?:whether|if)\b/i.test(text.slice(actionStart+action.length))||(/\?\s*$/u.test(text)&&/^\s*(?:do|does|did|can|could|should|would|is|are)\b/i.test(text));
+}
+
 function familyFor(type: NonNullable<ExtractedEvidenceEvent['primitiveType']>, text: string): CanonicalEvidenceFamily {
   if (type === 'credential') return 'credential_request';
   if (type === 'payment') return 'irreversible_payment';
@@ -108,6 +114,7 @@ function familyFor(type: NonNullable<ExtractedEvidenceEvent['primitiveType']>, t
 export function extractDeterministicEvents(input: ExtractionSourceInput): DeterministicEventExtractionResult {
   const framing = analyzeDeterministicFraming(input);
   const sources = createExtractionSources(input, { conservativeLeetspeak: false });
+  const concepts = analyzeConcepts(sources, framing.structuralSegments);
   const events: ExtractedEvidenceEvent[] = [];
   const relationships: ExtractedRelationship[] = [];
   const occurrences = new Map<string, number>();
@@ -161,6 +168,7 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
       const actions = [...local.matchAll(CREDENTIAL_ACTION)];
       for (const actionMatch of standardLogin ? [] : actions) {
         if (actionMatch.index === undefined) continue;
+        if(isWeakCredentialInquiry(local,actionMatch.index,actionMatch[0]))continue;
         if (/^needs$/i.test(actionMatch[0])) {
           const prefix = local.slice(Math.max(0, actionMatch.index - 48), actionMatch.index + actionMatch[0].length);
           if (!/\b(?:technical|wallet|customer|account|official)?\s*(?:support|agent|representative|help desk)\s+needs$/i.test(prefix)) continue;
@@ -175,7 +183,7 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
           if (/\b(?:not|never|without)\b/i.test(eventText.slice(actionMatch[0].length))) continue;
           const recipient = explicitRecipient(eventText);
           emit(source, 'credential', start, end, actionMatch[0].toLowerCase(), credential[0].toLowerCase(), { ...(recipient ? { recipient } : {}) });
-          if (/^needs$/i.test(actionMatch[0])) break;
+          break;
         }
       }
       for (const match of local.matchAll(CREDENTIAL_BEFORE_ACTION)) {
@@ -230,6 +238,59 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
     for (const match of text.matchAll(AFFIRMATIVE_CONTEXT)) if (match.index !== undefined) emit(source, 'affirmative_context', match.index, match.index + match[0].length, 'guide', match[0].toLowerCase(), { proposedKind: 'AFFIRMATIVE_LEGITIMACY_EVIDENCE' });
     for (const match of text.matchAll(STANDARD_PROCESS)) if (match.index !== undefined) emit(source, 'standard_process', match.index, match.index + match[0].length, 'state_process', match[0].toLowerCase(), { proposedKind: 'AFFIRMATIVE_LEGITIMACY_EVIDENCE' });
     for (const match of text.matchAll(EDUCATIONAL_CONTEXT)) if (match.index !== undefined) emit(source, 'educational_context', match.index, match.index + match[0].length, 'frame_example', match[0].toLowerCase(), { proposedKind: 'RISK_REDUCING_CONTEXT' });
+
+    const localConcepts=concepts.filter((item)=>item.source.field===source.field);
+    const clauses=framing.structuralSegments.filter((item)=>item.field===source.field&&item.kind==='clause');
+    const clauseFor=(item:ConceptAnnotation)=>clauses.find((clause)=>clause.originalStart<=item.source.originalStart&&clause.originalEnd>=item.source.originalEnd);
+    const sentenceFor=(item:ConceptAnnotation)=>framing.structuralSegments.find((segment)=>segment.field===item.source.field&&segment.kind==='sentence'&&segment.originalStart<=item.source.originalStart&&segment.originalEnd>=item.source.originalEnd);
+    const sameClause=(left:ConceptAnnotation,right:ConceptAnnotation)=>clauseFor(left)?.id!==undefined&&clauseFor(left)?.id===clauseFor(right)?.id;
+    const normalizedBounds=(items:readonly ConceptAnnotation[])=>({start:Math.min(...items.map((item)=>item.source.normalizedStart)),end:Math.max(...items.map((item)=>item.source.normalizedEnd))});
+    const secretKinds=new Set(['credential_object','recovery_secret','auth_secret']);
+    const secrets=localConcepts.filter((item)=>secretKinds.has(item.kind)).filter((item,index,all)=>!all.slice(0,index).some((prior)=>prior.source.originalStart===item.source.originalStart&&prior.source.originalEnd===item.source.originalEnd));
+    for(const secret of secrets){
+      if(events.some((event)=>event.primitiveType==='credential'&&event.source.field===source.field&&event.source.originalStart<=secret.source.originalStart&&event.source.originalEnd>=secret.source.originalEnd))continue;
+      const sentence=sentenceFor(secret); if(sentence&&isStandardLoginProcess(sentence.originalText))continue;
+      const actions=localConcepts.filter((item)=>item.kind==='disclosure_action'&&sameClause(item,secret)&&Math.abs(item.source.originalStart-secret.source.originalStart)<=96);
+      const action=actions.sort((left,right)=>Math.abs(left.source.originalStart-secret.source.originalStart)-Math.abs(right.source.originalStart-secret.source.originalStart))[0]; if(!action)continue;
+      const actionClause=clauseFor(action); if(actionClause&&isWeakCredentialInquiry(actionClause.originalText,action.source.originalStart-actionClause.originalStart,action.source.evidenceText))continue;
+      if(action.subtype==='weak'&&!localConcepts.some((item)=>item.kind==='authority_actor'&&sameClause(item,action)))continue;
+      const bounds=normalizedBounds([action,secret]);
+      const prospective=mappedOriginal(source,bounds.start,bounds.end); const conflict=events.some((event)=>event.primitiveType==='credential'&&event.family==='credential_request'&&event.source.field===source.field&&event.action===action.source.evidenceText.toLowerCase()&&event.target!==secret.source.evidenceText.toLowerCase()&&Math.max(0,Math.min(event.source.originalEnd,prospective.end)-Math.max(event.source.originalStart,prospective.start))/Math.min(event.source.originalEnd-event.source.originalStart,prospective.end-prospective.start)>=0.8); if(conflict)continue;
+      emit(source,'credential',bounds.start,bounds.end,action.source.evidenceText.toLowerCase(),secret.source.evidenceText.toLowerCase());
+    }
+
+    const disqualifiesReturn=(value:string)=>/\b(?:might|may|could|possible|possibly|project(?:s|ed)?|forecast|historical|previously|past|if|loss(?:es)? (?:are|remain) possible)\b/i.test(value);
+    for(const certainty of localConcepts.filter((item)=>item.kind==='certainty_marker')){
+      const sentence=sentenceFor(certainty); if(sentence&&[...framing.educationalFindings,...framing.warningFindings,...framing.fictionalFindings].some((finding)=>finding.targetSegmentIds.includes(sentence.id)))continue;
+      const returns=localConcepts.filter((item)=>item.kind==='return_object'&&(sameClause(item,certainty)||Math.abs(item.source.originalStart-certainty.source.originalStart)<=120));
+      const proposition=returns.sort((left,right)=>Math.abs(left.source.originalStart-certainty.source.originalStart)-Math.abs(right.source.originalStart-certainty.source.originalStart))[0]; if(!proposition)continue;
+      const bounds=normalizedBounds([certainty,proposition]); const propositionText=source.normalized.slice(bounds.start,bounds.end); if(disqualifiesReturn(propositionText))continue;
+      if(!events.some((event)=>event.primitiveType==='return_claim'&&event.source.field===source.field&&event.source.normalizedStart<=bounds.end&&event.source.normalizedEnd>=bounds.start))emit(source,'return_claim',bounds.start,bounds.end,'promise',propositionText);
+    }
+    for(const growth of localConcepts.filter((item)=>item.kind==='return_object'&&/double|triple|quadruple/i.test(item.source.evidenceText))){
+      const sentence=framing.structuralSegments.find((item)=>item.field===source.field&&item.kind==='sentence'&&item.originalStart<=growth.source.originalStart&&item.originalEnd>=growth.source.originalEnd); if(!sentence||!/\b(?:invest|fund|deposit|crypto|strategy|capital)\b/i.test(sentence.originalText)||!/\bwill\b/i.test(sentence.originalText)||disqualifiesReturn(sentence.originalText))continue;
+      if(!events.some((event)=>event.primitiveType==='return_claim'&&event.source.field===source.field&&event.source.originalStart<=growth.source.originalStart&&event.source.originalEnd>=growth.source.originalEnd))emit(source,'return_claim',sentence.normalizedStart,sentence.normalizedEnd,'promise',growth.source.evidenceText.toLowerCase());
+    }
+
+    const benefits=/\b(?:refund|reward|prize|inheritance|compensation|award|lottery|funds?|money|position|job|role|employment|start(?:ing)?|release(?:d)?|available|arrive|delivery|parcel)\b/i;
+    const connectors=/\b(?:before|first|then|once|required|to (?:receive|release|begin|start|unlock))\b/i;
+    for(const action of localConcepts.filter((item)=>item.kind==='payment_action')){
+      const object=localConcepts.find((item)=>item.kind==='payment_object'&&sameClause(item,action)&&Math.abs(item.source.originalStart-action.source.originalStart)<=96); if(!object)continue;
+      const sentence=framing.structuralSegments.find((item)=>item.field===source.field&&item.kind==='sentence'&&item.originalStart<=action.source.originalStart&&item.originalEnd>=object.source.originalEnd); if(!sentence||!connectors.test(sentence.originalText)||!benefits.test(sentence.originalText))continue;
+      const bounds=normalizedBounds([action,object]);
+      const payment=events.find((event)=>event.primitiveType==='payment'&&event.source.field===source.field&&event.source.normalizedStart<=bounds.end&&event.source.normalizedEnd>=bounds.start)??emit(source,'payment',bounds.start,bounds.end,action.source.evidenceText.toLowerCase(),object.source.evidenceText.toLowerCase());
+      const prerequisite=emit(source,'prerequisite',sentence.normalizedStart,sentence.normalizedEnd,'require',sentence.originalText.toLowerCase()); prerequisite.eventBoundary.composite=true;
+      relate('PREREQUISITE_FOR',payment,prerequisite,sentence.originalText,source,sentence.normalizedStart,sentence.normalizedEnd,'phase-5.8.4D.38H');
+    }
+
+    for(const redirect of localConcepts.filter((item)=>item.kind==='redirection_marker')){
+      let payment=events.find((event)=>event.primitiveType==='payment'&&event.source.field===source.field&&Math.abs(event.source.originalStart-redirect.source.originalStart)<=140);
+      if(!payment){const action=localConcepts.find((item)=>item.kind==='payment_action'&&Math.abs(item.source.originalStart-redirect.source.originalStart)<=140);const object=action&&localConcepts.find((item)=>item.kind==='payment_object'&&sameClause(item,action));if(action&&object){const paymentBounds=normalizedBounds([action,object]);payment=emit(source,'payment',paymentBounds.start,paymentBounds.end,action.source.evidenceText.toLowerCase(),object.source.evidenceText.toLowerCase());}}
+      if(!payment)continue;
+      const modifier=localConcepts.find((item)=>['urgency_marker','secrecy_marker','authority_actor'].includes(item.kind)&&item.source.segmentId===redirect.source.segmentId)||localConcepts.find((item)=>['urgency_marker','secrecy_marker'].includes(item.kind)&&Math.abs(item.source.originalStart-redirect.source.originalStart)<=120); if(!modifier)continue;
+      const bounds=normalizedBounds([redirect,modifier]); const contextEvent=emit(source,modifier.kind==='secrecy_marker'?'secrecy':'pressure',bounds.start,bounds.end,modifier.kind==='secrecy_marker'?'suppress_verification':'pressure',modifier.source.evidenceText.toLowerCase());
+      relate('COMPOSITE_WITH',payment,contextEvent,source.original.slice(Math.min(payment.source.originalStart,redirect.source.originalStart),Math.max(payment.source.originalEnd,modifier.source.originalEnd)),source,Math.min(payment.source.normalizedStart,bounds.start),Math.max(payment.source.normalizedEnd,bounds.end),'phase-5.8.4D.38H');
+    }
 
     for (const segment of framing.structuralSegments.filter((item) => item.field === source.field && item.kind === 'url' && item.url?.valid)) {
       const sentence = framing.structuralSegments.find((item) => item.field === source.field && item.kind === 'sentence' && item.originalStart <= segment.originalStart && item.originalEnd >= segment.originalEnd)
@@ -339,5 +400,15 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
       }
     }
   }
+
+  const contextSource=sources.find(({field})=>field==='context');
+  let contentPayment=events.find((event)=>event.source.field==='content'&&event.primitiveType==='payment');
+  if(!contentPayment&&contextSource){const contentConcepts=concepts.filter((item)=>item.source.field==='content');const action=contentConcepts.find((item)=>item.kind==='payment_action');const object=action&&contentConcepts.find((item)=>item.kind==='payment_object'&&Math.abs(item.source.originalStart-action.source.originalStart)<=96);const contentSource=sources.find(({field})=>field==='content');if(action&&object&&contentSource){const start=Math.min(action.source.normalizedStart,object.source.normalizedStart);const end=Math.max(action.source.normalizedEnd,object.source.normalizedEnd);contentPayment=emit(contentSource,'payment',start,end,action.source.evidenceText.toLowerCase(),object.source.evidenceText.toLowerCase());}}
+  if(contextSource&&contentPayment&&/\b(?:refund|reward|prize|inheritance|award|lottery|funds?|money)\b[\s\S]{0,80}\b(?:release|available|receive|paid)\b|\b(?:release|receive)\b[\s\S]{0,80}\b(?:refund|reward|prize|inheritance|award|lottery|funds?|money)\b/i.test(contextSource.normalized)){
+    const match=contextSource.normalized.match(/\b(?:refund|reward|prize|inheritance|award|lottery|funds?|money|release|available|receive|paid)\b/i); if(match?.index!==undefined){const benefit=emit(contextSource,'benefit',match.index,contextSource.normalized.length,'represent_benefit',match[0].toLowerCase(),{representedBenefit:match[0].toLowerCase()}); relate('PAYMENT_RELEASES_BENEFIT',contentPayment,benefit,contextSource.original,undefined,undefined,undefined,'phase-5.8.4D.38H');}
+  }
+  const urlSegments=framing.structuralSegments.filter((item)=>item.field==='url'&&item.kind==='url'&&item.url?.valid);
+  const directedCredential=events.find((event)=>event.source.field==='content'&&event.primitiveType==='credential'&&/\b(?:this|the)\s+(?:link|page|site)|\bpage below\b/i.test(input.content??''));
+  if(directedCredential&&urlSegments.length===1){const segment=urlSegments[0];const urlSource=sources.find(({field})=>field==='url');if(segment&&urlSource){const urlEvent=emit(urlSource,'url_destination',segment.normalizedStart,segment.normalizedEnd,'use',segment.url?.raw??segment.originalText,{mechanism:'url'});relate('DIRECTED_TO',directedCredential,urlEvent,input.content??'',undefined,undefined,undefined,'phase-5.8.4D.38H');}}
   return { framing, events, relationships };
 }

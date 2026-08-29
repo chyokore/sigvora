@@ -80,17 +80,19 @@ export function segmentSource(source: LossAwareSource): StructuralSegment[] {
     if (segment) segments.push(segment);
   };
 
+  const urlSpans = matches(source.original, /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+/gi);
+  const insideUrl = (span: Span): boolean => urlSpans.some((url) => url.start <= span.start && url.end >= span.end);
   const field = makeSegment(source, 'field', 0, 0, source.original.length);
   if (field) segments.push(field);
   matches(source.original, /(?:^|\r?\n)[ \t]*\S[\s\S]*?(?=\r?\n[ \t]*\r?\n|$)/gm).forEach((span) => add('paragraph', span));
-  matches(source.original, /[^.!?\r\n]+(?:[.!?]+|$)/gm).forEach((span) => add('sentence', span));
-  matches(source.original, /[^,;:\r\n]+(?:[,;:]|$)/gm).forEach((span) => add('clause', span));
+  matches(source.original, /[^.!?\r\n]+(?:[.!?]+|$)/gm).filter((span) => !insideUrl(span)).forEach((span) => add('sentence', span));
+  matches(source.original, /[^,;:\r\n]+(?:[,;:]|$)/gm).filter((span) => !insideUrl(span)).forEach((span) => add('clause', span));
   matches(source.original, /^(?:[ \t]*>[ \t]?.*(?:\r?\n|$))+/gm).forEach((span) => add('markdown_blockquote', { ...span, depth: 1 }));
   matches(source.original, /```[^\r\n]*\r?\n[\s\S]*?(?:```|$)/g).forEach((span) => add('fenced_code', span));
   matches(source.original, /`[^`\r\n]+`/g).forEach((span) => add('inline_code', span));
   balancedRegions(source.original).forEach((span) => add('json_region', span));
   matches(source.original, /<([A-Za-z][\w:-]*)\b[^>]*>[\s\S]*?<\/\1\s*>|<[^>]+>/g).forEach((span) => add('html_region', span));
-  matches(source.original, /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+/gi).forEach((span) => add('url', span, parentId, parseUrl(source.original.slice(span.start, span.end))));
+  urlSpans.forEach((span) => add('url', span, parentId, parseUrl(source.original.slice(span.start, span.end))));
   const quotes = quotedSpans(source.original);
   quotes.forEach((span) => {
     const parentQuote = quotes.filter((candidate) => candidate !== span && candidate.start < span.start && candidate.end > span.end)

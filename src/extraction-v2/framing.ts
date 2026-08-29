@@ -1,5 +1,6 @@
 import { createExtractionSources } from './normalization.js';
 import { segmentSources } from './segmentation.js';
+import { analyzeConcepts, type ConceptAnnotation } from './concepts.js';
 import type { ExtractionSourceInput } from './source.js';
 import type {
   DeterministicFramingResult,
@@ -20,12 +21,12 @@ const NEGATIONS: ReadonlyArray<{ type: NegationMarkerType; pattern: RegExp }> = 
   { type: 'do_not', pattern: /\b(?:do not|don't)\b/gi }, { type: 'cannot', pattern: /\b(?:cannot|can't)\b/gi },
   { type: 'should_not', pattern: /\b(?:should not|shouldn't)\b/gi }, { type: 'must_not', pattern: /\bmust not\b/gi },
   { type: 'will_not', pattern: /\b(?:will not|won't)\b/gi }, { type: 'never', pattern: /\bnever\b/gi },
-  { type: 'without', pattern: /\bwithout\b/gi }, { type: 'avoid', pattern: /\bavoid\s+(?:sharing|giving|sending|entering|connecting|paying|transferring|disclosing|revealing|submitting|using)\b/gi },
+  { type: 'without', pattern: /\bwithout\b/gi }, { type: 'avoid', pattern: /\bavoid\s+(?:sharing|giving|providing|sending|entering|connecting|paying|transferring|disclosing|revealing|submitting|using)\b/gi },
   { type: 'refuse', pattern: /\brefus(?:e|ed|es|ing)\b/gi }, { type: 'prohibited', pattern: /\bprohibited\b/gi },
   { type: 'forbidden', pattern: /\bforbidden\b/gi }, { type: 'not', pattern: /\bnot\b/gi }, { type: 'no', pattern: /\bno\b/gi },
 ];
 const WARNING = /\b(?:beware of|scammers? may ask|never share|never give|do not send|don't send|we will never ask|will never ask|avoid giving|report anyone asking|legitimate support will not request|should never send|refuse)\b/i;
-const EDUCATIONAL = /\b(?:for example|for training|example(?: of a scam| scam message| phishing message)?|phishing example|this tutorial demonstrates|documentation example|training example|security (?:training|lesson)|educational purposes|sample message|historical fraud|(?:(?:the )?(?:news report|article|researcher|analyst|report))\s+(?:reports?|describes?|documents?|explains?|discusses?)\b[\s\S]{0,80}\b(?:scammers?|fraud|phishing|credential theft|attackers?|criminals?))\b/i;
+const EDUCATIONAL = /\b(?:for example|for training|example(?: of a scam| scam message| phishing message)?|phishing example|this tutorial demonstrates|documentation example|training (?:example|exercise)|security (?:training|lesson)|educational purposes|sample message|historical fraud|(?:(?:the )?(?:news report|article|researcher|analyst|report))\s+(?:reports?|describes?|documents?|explains?|discusses?)\b[\s\S]{0,80}\b(?:scams?|scammers?|fraud|phishing|credential theft|attackers?|criminals?))\b/i;
 const FICTIONAL = /\b(?:imagine (?:that )?a scammer says|fictional example|fictional support agent|hypothetical (?:example|scenario|attacker)|suppose someone asks|in this story|if this were a scam)\b/i;
 const FORWARDED = /\b(?:i (?:just )?(?:received|got) this(?: message|email)?|i was sent|forwarded message|support sent me|they (?:sent|messaged) me|this is what (?:the )?recruiter wrote|this (?:came|is) from support|this (?:message|email) says)\b/i;
 const ASSESSMENT_REQUEST = /\b(?:can you check this (?:message|email)|can i trust this (?:message|email)|check this [a-z][a-z -]{0,48} for fraud|is (?:this|it) (?:phishing|a scam|legitimate|fake support)|does this look (?:suspicious|like phishing|like a scam))\b/i;
@@ -63,9 +64,11 @@ const assessmentTargets = (segments: readonly StructuralSegment[], cue: Structur
   const candidates = segments.filter((segment) => segment.field === cue.field
     && (segment.kind === 'quoted_region' || segment.kind === 'markdown_blockquote')
     && Math.min(Math.abs(segment.originalStart - cue.originalEnd), Math.abs(cue.originalStart - segment.originalEnd)) <= 240);
+  if (!candidates.length && /:\s*$/u.test(cue.originalText.trim())) return segments.filter((segment) => segment.field === cue.field && segment.kind === 'clause' && segment.originalStart >= cue.originalEnd && segment.originalStart - cue.originalEnd <= 240).slice(0, 1);
   const target = candidates.sort((left, right) => Math.abs(left.originalStart - cue.originalEnd) - Math.abs(right.originalStart - cue.originalEnd))[0];
   return target ? [target] : [];
 };
+const conceptIn = (annotations:readonly ConceptAnnotation[],segment:StructuralSegment,kind:ConceptAnnotation['kind']):boolean => annotations.some((item)=>item.kind===kind&&item.source.field===segment.field&&item.source.originalStart>=segment.originalStart&&item.source.originalEnd<=segment.originalEnd);
 
 export function buildStructuralFramingGraph(segments: readonly StructuralSegment[]): FramingGraph {
   const nodes: FramingNode[] = segments.map((segment) => ({ id: nodeId(segment.id), type: segment.quoted ? 'quoted_region' : 'segment', segmentId: segment.id }));
@@ -82,6 +85,7 @@ function addContext(kind: FramingContextFinding['kind'], cue: StructuralSegment,
 export function analyzeDeterministicFraming(input: ExtractionSourceInput): DeterministicFramingResult {
   const sources = createExtractionSources(input);
   const structuralSegments = segmentSources(sources);
+  const concepts = analyzeConcepts(sources, structuralSegments);
   const graph = buildStructuralFramingGraph(structuralSegments);
   const sentences = structuralSegments.filter((segment) => segment.kind === 'sentence');
   const negationMarkers: NegationMarkerFinding[] = [];
@@ -93,7 +97,7 @@ export function analyzeDeterministicFraming(input: ExtractionSourceInput): Deter
     for (const definition of NEGATIONS) {
       for (const match of sentence.normalizedText.matchAll(definition.pattern)) {
         if (match.index === undefined) continue;
-        if (definition.type === 'no' && /^no\s+downside\b/i.test(sentence.normalizedText.slice(match.index))) continue;
+        if (definition.type === 'no' && /^no\s+(?:downside|matter)\b/i.test(sentence.normalizedText.slice(match.index))) continue;
         const source = sources.find((candidate) => candidate.field === sentence.field);
         const normalizedStart = sentence.normalizedStart + match.index;
         const normalizedEnd = normalizedStart + match[0].length;
@@ -121,13 +125,21 @@ export function analyzeDeterministicFraming(input: ExtractionSourceInput): Deter
         const contrastNormalizedEnd = contrastNormalizedStart + contrast[0].length;
         const contrastOriginalStart = source?.normalizedToOriginal[contrastNormalizedStart]?.start ?? sentence.originalEnd;
         const contrastOriginalEnd = source?.normalizedToOriginal[contrastNormalizedEnd - 1]?.end ?? contrastOriginalStart;
-        polarityFindings.push({ segmentId: sentence.id, polarity: 'negated', negationMarkerIds: [marker.id], scopeOriginalStart: marker.originalEnd, scopeOriginalEnd: contrastOriginalStart, certainty: 'certain' });
+        polarityFindings.push({ segmentId: sentence.id, polarity: 'negated', negationMarkerIds: [marker.id], scopeOriginalStart: marker.markerType==='avoid'?marker.originalStart:marker.originalEnd, scopeOriginalEnd: contrastOriginalStart, certainty: 'certain' });
         polarityFindings.push({ segmentId: sentence.id, polarity: 'affirmed', negationMarkerIds: [], scopeOriginalStart: contrastOriginalEnd, scopeOriginalEnd: sentence.originalEnd, certainty: 'certain' });
-      } else polarityFindings.push({ segmentId: sentence.id, polarity: 'negated', negationMarkerIds: [marker.id], scopeOriginalStart: marker.originalEnd, scopeOriginalEnd: sentence.originalEnd, certainty: 'certain' });
+      } else {
+        const protectedObject=concepts.find((item)=>['credential_object','recovery_secret','auth_secret','payment_object'].includes(item.kind)&&item.source.field===sentence.field&&item.source.originalStart>=marker.originalEnd&&item.source.originalStart-marker.originalEnd<=32&&item.source.originalEnd<=sentence.originalEnd);
+        const governingAction=protectedObject?[...concepts].filter((item)=>['disclosure_action','payment_action'].includes(item.kind)&&item.source.field===sentence.field&&item.source.originalEnd<=marker.originalStart&&marker.originalStart-item.source.originalEnd<=24).sort((left,right)=>right.source.originalEnd-left.source.originalEnd)[0]:undefined;
+        const scopeStart=marker.markerType==='avoid'?marker.originalStart:governingAction?.source.originalStart??marker.originalEnd;
+        const tail=sentence.originalText.slice(marker.originalEnd-sentence.originalStart); const punctuation=tail.match(/[;.!?]/u); const scopeEnd=punctuation?.index===undefined?sentence.originalEnd:marker.originalEnd+punctuation.index;
+        if (scopeStart > sentence.originalStart) polarityFindings.push({ segmentId: sentence.id, polarity: 'affirmed', negationMarkerIds: [], scopeOriginalStart: sentence.originalStart, scopeOriginalEnd: scopeStart, certainty: 'certain' });
+        polarityFindings.push({ segmentId: sentence.id, polarity: 'negated', negationMarkerIds: [marker.id], scopeOriginalStart: scopeStart, scopeOriginalEnd: scopeEnd, certainty: 'certain' });
+        if(scopeEnd<sentence.originalEnd)polarityFindings.push({segmentId:sentence.id,polarity:'affirmed',negationMarkerIds:[],scopeOriginalStart:scopeEnd+1,scopeOriginalEnd:sentence.originalEnd,certainty:'certain'});
+      }
     } else polarityFindings.push({ segmentId: sentence.id, polarity: 'affirmed', negationMarkerIds: [], scopeOriginalStart: sentence.originalStart, scopeOriginalEnd: sentence.originalEnd, certainty: 'certain' });
   }
 
-  const contextCandidates = sentences.filter((segment) => WARNING.test(segment.originalText) || EDUCATIONAL.test(segment.originalText) || FICTIONAL.test(segment.originalText) || FORWARDED.test(segment.originalText) || ASSESSMENT_REQUEST.test(segment.originalText));
+  const contextCandidates = sentences.filter((segment) => WARNING.test(segment.originalText) || EDUCATIONAL.test(segment.originalText) || FICTIONAL.test(segment.originalText) || FORWARDED.test(segment.originalText) || ASSESSMENT_REQUEST.test(segment.originalText) || conceptIn(concepts,segment,'assessment_request') || conceptIn(concepts,segment,'received_message_cue'));
   const warningFindings: FramingContextFinding[] = [];
   const educationalFindings: FramingContextFinding[] = [];
   const fictionalFindings: FramingContextFinding[] = [];
@@ -138,14 +150,22 @@ export function analyzeDeterministicFraming(input: ExtractionSourceInput): Deter
     if (WARNING.test(cue.originalText)) warningFindings.push(addContext('warning', cue, targets, warningFindings.length));
     if (EDUCATIONAL.test(cue.originalText)) educationalFindings.push(addContext('educational', cue, targets, educationalFindings.length));
     if (FICTIONAL.test(cue.originalText)) fictionalFindings.push(addContext('fictional', cue, targets, fictionalFindings.length));
-    if (FORWARDED.test(cue.originalText)) forwardedMessageFindings.push(addContext('forwarded', cue, targets, forwardedMessageFindings.length));
-    if (ASSESSMENT_REQUEST.test(cue.originalText)) {
-      const assessed = assessmentTargets(structuralSegments, cue);
-      if (assessed.length) assessmentFindings.push(addContext('assessment', cue, assessed, assessmentFindings.length));
+    if (FORWARDED.test(cue.originalText) || conceptIn(concepts,cue,'received_message_cue')) forwardedMessageFindings.push(addContext('forwarded', cue, targets, forwardedMessageFindings.length));
+    if (ASSESSMENT_REQUEST.test(cue.originalText) || conceptIn(concepts,cue,'assessment_request')) {
+      const annotation=concepts.find((item)=>item.kind==='assessment_request'&&item.source.field===cue.field&&item.source.originalStart>=cue.originalStart&&item.source.originalEnd<=cue.originalEnd);
+      const structuralCue=annotation?structuralSegments.find((item)=>item.id===annotation.source.segmentId)??cue:cue;
+      const assessed = assessmentTargets(structuralSegments, structuralCue);
+      const plausible = structuralSegments.filter((segment)=>segment.field===cue.field&&(segment.kind==='quoted_region'||segment.kind==='markdown_blockquote')&&Math.min(Math.abs(segment.originalStart-cue.originalEnd),Math.abs(cue.originalStart-segment.originalEnd))<=240);
+      if(plausible.length>1) framingUncertainties.push({type:'framing_scope',segmentIds:[cue.id,...plausible.map(({id})=>id)],materiality:'high',reasonCode:'MULTIPLE_ASSESSMENT_TARGETS'});
+      else if (assessed.length) assessmentFindings.push(addContext('assessment', structuralCue, assessed, assessmentFindings.length));
     }
     const cueKinds = [WARNING.test(cue.originalText) ? 'warning' : null, EDUCATIONAL.test(cue.originalText) ? 'educational' : null, FICTIONAL.test(cue.originalText) ? 'fictional' : null, FORWARDED.test(cue.originalText) ? 'forwarded' : null].filter(Boolean);
     if (cueKinds.includes('forwarded') && (cueKinds.includes('educational') || cueKinds.includes('fictional'))) framingUncertainties.push({ type: 'framing_scope', segmentIds: [cue.id, ...targets.map((target) => target.id)], materiality: 'high', reasonCode: 'CONFLICTING_FORWARDING_AND_EXAMPLE_CUES' });
   }
+  const contextReceipt=concepts.find((item)=>item.kind==='received_message_cue'&&item.source.field==='context');
+  const contentPayloads=structuralSegments.filter((item)=>item.field==='content'&&(item.kind==='quoted_region'||item.kind==='markdown_blockquote'));
+  if(contextReceipt&&contentPayloads.length===1){const cue=structuralSegments.find((item)=>item.id===contextReceipt.source.segmentId);if(cue){forwardedMessageFindings.push(addContext('forwarded',cue,[contentPayloads[0] as StructuralSegment],forwardedMessageFindings.length));assessmentFindings.push(addContext('assessment',cue,[contentPayloads[0] as StructuralSegment],assessmentFindings.length));}}
+  else if(contextReceipt&&contentPayloads.length>1)framingUncertainties.push({type:'framing_scope',segmentIds:contentPayloads.map(({id})=>id),materiality:'high',reasonCode:'MULTIPLE_ASSESSMENT_TARGETS'});
 
   const speakerFindings: SpeakerFinding[] = [];
   const modalityFindings: ModalityFinding[] = [];

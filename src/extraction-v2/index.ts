@@ -2,6 +2,7 @@ export * from './types.js';
 export * from './schemas.js';
 export * from './source.js';
 export * from './normalization.js';
+export * from './concepts.js';
 export * from './segments.js';
 export * from './segmentation.js';
 export * from './framing.js';
