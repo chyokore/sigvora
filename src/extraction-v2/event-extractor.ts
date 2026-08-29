@@ -113,7 +113,7 @@ function familyFor(type: NonNullable<ExtractedEvidenceEvent['primitiveType']>, t
 
 export function extractDeterministicEvents(input: ExtractionSourceInput): DeterministicEventExtractionResult {
   const framing = analyzeDeterministicFraming(input);
-  const sources = createExtractionSources(input, { conservativeLeetspeak: false });
+  const sources = createExtractionSources(input);
   const concepts = analyzeConcepts(sources, framing.structuralSegments);
   const events: ExtractedEvidenceEvent[] = [];
   const relationships: ExtractedRelationship[] = [];

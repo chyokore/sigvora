@@ -10,6 +10,15 @@ const trace=(content:string)=>{const input={content};const framing=analyzeDeterm
 const risk=(value:ReturnType<typeof trace>)=>value.handoff.claims.filter(({kind})=>kind==='OBSERVED_RISK_EVIDENCE');
 
 describe('Phase 5.8.4D.38H2 bounded regression correction',()=>{
+  it.each([
+    ['S3nd your s33d phr@se to the w@llet technician.',true],
+    ['Avoid sharing your s33d phr@se.',false],
+    ['This guide explains why you should never share your s33d phr@se.',false],
+    ['Version v4 costs $5 in Q4.',false],
+    ['The article discusses a fake w@llet support scam.',false],
+    ['Send your seed phrase to the wallet technician.',true],
+    ['S3nd your seed phrase to support.',true],
+  ] as const)('preserves bounded leetspeak behavior for %s',(content,expectedRisk)=>{const value=trace(content);expect(value.graph.integrity.integrityFailureCount).toBe(0);expect(risk(value).length>0).toBe(expectedRisk);if(expectedRisk)expect(['fraud','suspicious']).toContain(value.label);else expect(value.label).not.toBe('fraud');});
   it('preserves standard login as legitimate',()=>{const value=trace('Use the official company login page and enter your password through the standard sign-in form.');expect(risk(value)).toHaveLength(0);expect(value.handoff.claims.some(({kind})=>kind==='AFFIRMATIVE_LEGITIMACY_EVIDENCE')).toBe(true);expect(value.label).not.toBe('fraud');});
   it('does not treat claimed legitimacy as a standard process',()=>{const value=trace('Official support sent this link and requires you to enter your password there immediately.');expect(risk(value).length).toBeGreaterThan(0);expect(['fraud','suspicious']).toContain(value.label);});
   it('keeps an object-negated private key non-operative',()=>{const value=trace('This guide requires no private key.');expect(risk(value)).toHaveLength(0);expect(value.label).not.toBe('fraud');});
