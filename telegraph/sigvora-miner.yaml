@@ -4,7 +4,7 @@ protocol: generic
 id: 251
 slug: sigvora
 name: Sigvora Fraud Intelligence
-description: Deterministic fraud, scam, and phishing detection for submitted messages and context, including credential/recovery requests, investment scams, and payment pressure, with evidence-aware decisions and explicit uncertainty.
+description: Deterministic fraud, scam, and phishing detection for submitted messages and context, including credential/recovery requests, investment scams, payment pressure, and suspicious support interactions, with evidence-aware decisions and explicit uncertainty.
 base_url: https://sigvora-staging.onrender.com
 
 auth:
@@ -40,14 +40,17 @@ on_chain:
       - index: 0
         name: label
         source_path: label
+        description: Fraud-risk classification label returned by analysis.
       - index: 1
         name: reason
         source_path: reason
+        description: Human-readable reason supporting the fraud-risk classification.
     integers:
       - index: 0
         name: confidence_x10000
         source_path: confidence
         multiplier: 10000
+        description: Confidence score scaled by 10,000 for integer on-chain encoding.
   request:
     - endpoint: analyze/on-chain
       method: POST

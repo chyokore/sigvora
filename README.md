@@ -27,17 +27,27 @@ Fraud systems can become overconfident when they treat repeated wording, missing
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    C["Telegraph / Agent / dApp"]
-    C --> H["POST /analyze"]
-    C --> O["POST /analyze/on-chain"]
-    H --> E["Canonical transport envelope"]
-    O --> E
-    E --> A["Bounded worker admission"]
-    A --> W["Isolated worker thread"]
-    W --> P["Fraud analysis and public projection"]
-    P --> R["Structured fraud intelligence"]
+```text
+Telegraph / Agent / dApp
+          |
+          +--> POST /analyze -----------+
+          |                              |
+          +--> POST /analyze/on-chain ---+
+                                         |
+                                         v
+                          Canonical transport envelope
+                                         |
+                                         v
+                             Bounded worker admission
+                                         |
+                                         v
+                              Isolated worker thread
+                                         |
+                                         v
+                      Fraud analysis and public projection
+                                         |
+                                         v
+                         Structured fraud intelligence
 ```
 
 Both routes enter the same worker-backed analytical stack. The `/analyze/on-chain` route is only a flat transport adapter; it does not introduce a second scorer or an on-chain-specific fraud policy.
