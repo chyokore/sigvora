@@ -153,7 +153,8 @@ export function extractDeterministicEvents(input: ExtractionSourceInput): Determ
     const resolvedEnd = normalizedEnd ?? Math.max(subject.source.normalizedEnd, object.source.normalizedEnd);
     const original = source ? mappedOriginal(source, resolvedStart, resolvedEnd) : { start: Math.min(subject.source.originalStart, object.source.originalStart), end: Math.max(subject.source.originalEnd, object.source.originalEnd) };
     const exactCausalText = source ? source.original.slice(original.start, original.end) : causalText;
-    relationships.push({ relationshipId, type, subjectEventId: subject.extractionId, objectEventId: object.extractionId, evidenceSpanIds: [...new Set([subject.source.segmentId, object.source.segmentId])], causalText: exactCausalText, source: { field: subject.source.field, originalStart: original.start, originalEnd: original.end, normalizedStart: resolvedStart, normalizedEnd: resolvedEnd }, framing: subject.framing, occurrence, origin: 'deterministic_rule', explicitness: 'explicit', extractionConfidence: 1, extractor: { extractorId: 'extraction-v2:relationship', version } });
+    const relationshipSource = source ? { field: source.field, originalStart: original.start, originalEnd: original.end, normalizedStart: resolvedStart, normalizedEnd: resolvedEnd } : undefined;
+    relationships.push({ relationshipId, type, subjectEventId: subject.extractionId, objectEventId: object.extractionId, evidenceSpanIds: [...new Set([subject.source.segmentId, object.source.segmentId])], causalText: exactCausalText, ...(relationshipSource ? { source: relationshipSource } : {}), framing: subject.framing, occurrence, origin: 'deterministic_rule', explicitness: 'explicit', extractionConfidence: 1, extractor: { extractorId: 'extraction-v2:relationship', version } });
     subject.relationshipCandidateIds.push(relationshipId);
     object.relationshipCandidateIds.push(relationshipId);
   };
